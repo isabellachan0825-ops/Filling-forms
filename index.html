@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星霧幻境 · 多主題偏好填表館 & 朋友了解問卷</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #f4f7ff 0%, #eef6ff 45%, #fdf2f8 100%);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --text-main: #2d3748;
+      --text-sub: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "PingFang TC", "Hiragino Sans GB", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* 永遠釘死頂部嘅 6 色調色盤 */
+    #palette-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(219, 234, 254, 0.95);
+      box-shadow: 0 8px 24px rgba(148, 163, 184, 0.14);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    #palette-bar.hidden-bar {
+      transform: translateY(-110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(148, 163, 184, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* 水潤果凍填色卡 */
+    .jelly-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(226, 232, 240, 0.85);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 54px;
+      box-shadow: 0 3px 10px rgba(148, 163, 184, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+
+    .jelly-card:active {
+      transform: scale(0.95);
+    }
+
+    .jelly-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: transparent;
+      transition: all 0.18s ease;
+    }
+
+    /* 6 階果凍選中光暈 */
+    .level-0 {
+      background: linear-gradient(145deg, rgba(255, 228, 230, 0.92), rgba(254, 205, 211, 0.78));
+      border-color: #fb7185;
+      box-shadow: 0 6px 16px rgba(244, 63, 94, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+    .level-0 .jelly-dot { background: #f43f5e; box-shadow: 0 0 6px #f43f5e; }
+
+    .level-1 {
+      background: linear-gradient(145deg, rgba(254, 249, 195, 0.92), rgba(253, 230, 138, 0.78));
+      border-color: #f59e0b;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+    .level-1 .jelly-dot { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+
+    .level-2 {
+      background: linear-gradient(145deg, rgba(209, 250, 229, 0.92), rgba(167, 243, 208, 0.78));
+      border-color: #10b981;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+    .level-2 .jelly-dot { background: #10b981; box-shadow: 0 0 6px #10b981; }
+
+    .level-3 {
+      background: linear-gradient(145deg, rgba(224, 242, 254, 0.92), rgba(186, 230, 253, 0.78));
+      border-color: #38bdf8;
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+    .level-3 .jelly-dot { background: #0ea5e9; box-shadow: 0 0 6px #0ea5e9; }
+
+    .level-4 {
+      background: linear-gradient(145deg, rgba(243, 232, 255, 0.92), rgba(233, 213, 255, 0.78));
+      border-color: #a855f7;
+      box-shadow: 0 6px 16px rgba(168, 85, 247, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+    .level-4 .jelly-dot { background: #9333ea; box-shadow: 0 0 6px #9333ea; }
+
+    .level-5 {
+      background: linear-gradient(145deg, rgba(226, 232, 240, 0.95), rgba(203, 213, 225, 0.85));
+      border-color: #475569;
+      box-shadow: 0 6px 16px rgba(71, 85, 105, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+    }
+    .level-5 .jelly-dot { background: #1e293b; box-shadow: 0 0 6px #1e293b; }
+
+    .swatch-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .swatch-btn.active-swatch {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
+      ring: 2px solid #6366f1;
+    }
+
+    /* 選擇題按鈕 */
+    .quiz-opt {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1.5px solid rgba(203, 213, 225, 0.85);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .quiz-opt:hover {
+      border-color: #93c5fd;
+      background: rgba(239, 246, 255, 0.9);
+    }
+    .quiz-opt.selected {
+      background: linear-gradient(135deg, #e0e7ff 0%, #fce7f3 100%);
+      border-color: #818cf8;
+      color: #1e1b4b;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(129, 140, 248, 0.22);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部固定 6 色果凍調色盤（僅在偏好填表館顯示） -->
+  <div id="palette-bar">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center w-full sm:w-auto" id="swatch-container"></div>
+      <div class="flex items-center gap-2 mx-auto sm:mx-0">
+        <span id="filled-counter" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">已填 0 項</span>
+        <button onclick="resetCurrentTable()" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-500 hover:bg-rose-100 border border-rose-100 transition">清空本表</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主容器（頂部留足空間避免被調色盤遮擋） -->
+  <main id="main-wrapper" class="max-w-5xl mx-auto px-3 sm:px-5 pt-24 sm:pt-20 pb-16">
+
+    <!-- 網站主標題與兩大玩法切換器 -->
+    <header class="glass-panel rounded-3xl p-5 sm:p-6 mb-5 text-center">
+      <div class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wider bg-gradient-to-r from-sky-100 to-pink-100 text-indigo-600 mb-2">
+        ✦ DREAMY GLASS ARCHIVE ✦
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+        星霧幻境 · 偏好填表館 & 朋友了解問卷
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        點選填色生成五維雷達檔案，或切換至雙模式朋友問卷上傳海報生成專屬對照卡
+      </p>
+
+      <!-- 兩大獨立模式切換 -->
+      <div class="mt-4 inline-flex p-1.5 rounded-2xl bg-slate-100/85 border border-white shadow-inner gap-1.5">
+        <button id="mode-btn-tables" onclick="switchMainMode('tables')" class="px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm bg-white text-indigo-600">
+          🎨 偏好填表館（5 大主題）
+        </button>
+        <button id="mode-btn-friend" onclick="switchMainMode('friend')" class="px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-700">
+          💌 朋友了解問卷（圖文雙模式）
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 模式 A：偏好填表館 ==================== -->
+    <section id="section-tables">
+      <!-- 5 大主題選擇膠囊 -->
+      <div class="glass-panel rounded-2xl p-3 mb-5">
+        <div class="text-xs font-bold text-slate-400 mb-2 px-1">選擇填寫表格主題：</div>
+        <div id="theme-tabs" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- 表格資訊與標題輸入 -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 id="current-table-title" class="text-lg sm:text-xl font-extrabold text-slate-800"></h2>
+          <p id="current-table-desc" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="table-nickname" type="text" placeholder="輸入你的暱稱 / 署名（選填）" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/90 border border-indigo-100 focus:outline-none focus:border-indigo-400 w-full sm:w-52" />
+        </div>
+      </div>
+
+      <!-- 分類網格區（一行 5 格 sm:grid-cols-5，手機一行 3 格 grid-cols-3） -->
+      <div id="table-categories-container" class="space-y-5"></div>
+
+      <!-- 雷達圖與動態檔案評語區 -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 mt-7">
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <div class="w-full md:w-1/2 flex flex-col items-center">
+            <h3 class="text-sm font-extrabold text-indigo-600 mb-2">✦ 五維傾向雷達圖 ✦</h3>
+            <canvas id="radar-canvas" width="320" height="280" class="max-w-full"></canvas>
+          </div>
+          <div class="w-full md:w-1/2 space-y-3">
+            <div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-pink-50 text-pink-600 border border-pink-100">
+              動態檔案分析報告
+            </div>
+            <h3 id="report-persona-title" class="text-xl font-extrabold text-slate-800">等待填寫中⋯⋯</h3>
+            <p id="report-persona-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-white/70 p-3.5 rounded-2xl border border-white">
+              請先在上方點選色塊並點擊詞條進行標記，系統會即時計算你的五維分佈與專屬檔案評語。
+            </p>
+            <div id="report-tags" class="flex flex-wrap gap-1.5"></div>
+            <div class="pt-2">
+              <button onclick="exportTableImage()" class="w-full py-3 px-5 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 shadow-lg shadow-indigo-200 hover:opacity-95 active:scale-98 transition">
+                📸 一鍵生成高清檔案長圖（5 欄完整版）
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模式 B：朋友了解問卷 ==================== -->
+    <section id="section-friend" class="hidden space-y-5">
+      <!-- 雙模式切換與雙方資料卡 -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">💌 朋友了解檔案問卷</h2>
+            <p class="text-xs text-slate-500 mt-0.5">支援「幫朋友估」與「自己填」雙模式，填完一鍵生成圖文檔案傳給對方對答案！</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-indigo-50/90 border border-indigo-100 self-start">
+            <button id="fmode-guess" onclick="setFriendMode('guess')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 text-white shadow-sm transition">
+              🔍 幫朋友估（我眼中的佢）
+            </button>
+            <button id="fmode-self" onclick="setFriendMode('self')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-indigo-600 transition">
+              🪞 自己填（本尊自填版）
+            </button>
+          </div>
+        </div>
+
+        <!-- 雙方暱稱與頭像上傳 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+          <div class="bg-white/75 rounded-2xl p-3.5 border border-white flex items-center gap-3">
+            <label class="relative w-14 h-14 rounded-full bg-gradient-to-tr from-sky-100 to-indigo-100 border-2 border-white shadow flex items-center justify-center cursor-pointer overflow-hidden shrink-0">
+              <img id="avatar-a-preview" class="hidden w-full h-full object-cover" />
+              <span id="avatar-a-placeholder" class="text-xs font-bold text-indigo-500 text-center leading-tight">上傳<br/>頭像</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event, 'a')" />
+            </label>
+            <div class="flex-1">
+              <div id="label-name-a" class="text-xs font-bold text-indigo-500 mb-1">填表人（我）</div>
+              <input id="friend-name-a" type="text" placeholder="輸入你的名字" class="w-full px-3 py-1.5 rounded-xl text-sm bg-white border border-slate-200 focus:outline-none focus:border-indigo-400" />
+            </div>
+          </div>
+
+          <div id="card-person-b" class="bg-white/75 rounded-2xl p-3.5 border border-white flex items-center gap-3">
+            <label class="relative w-14 h-14 rounded-full bg-gradient-to-tr from-pink-100 to-purple-100 border-2 border-white shadow flex items-center justify-center cursor-pointer overflow-hidden shrink-0">
+              <img id="avatar-b-preview" class="hidden w-full h-full object-cover" />
+              <span id="avatar-b-placeholder" class="text-xs font-bold text-pink-500 text-center leading-tight">上傳<br/>頭像</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event, 'b')" />
+            </label>
+            <div class="flex-1">
+              <div id="label-name-b" class="text-xs font-bold text-pink-500 mb-1">被測朋友（對象）</div>
+              <input id="friend-name-b" type="text" placeholder="輸入朋友的名字" class="w-full px-3 py-1.5 rounded-xl text-sm bg-white border border-slate-200 focus:outline-none focus:border-pink-400" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第一部分：性格與日常習慣快選 -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-indigo-600 mb-3">① 性格與日常習慣快選（點選）</h3>
+        <div id="friend-habits-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- 第二部分：突發短情景選擇題 -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-purple-600 mb-3">② 突發短情景反應測試（點選）</h3>
+        <div id="friend-shorts-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- 第三部分：連續長情景劇情線（5 步真實環境冒險） -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 border-2 border-indigo-100">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-extrabold text-pink-600">③ 連續長情景劇情線：《週末突發遠行冒險》（共 5 步）</h3>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-500">連續選擇</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">在同一個連續行程中，每一步的選擇都會串連成最終相處結局！</p>
+        <div id="friend-story-container" class="space-y-4"></div>
+        <div id="friend-story-ending" class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 border border-white text-xs sm:text-sm font-semibold text-slate-700">
+          完成上方 5 步連續選擇後，這裡會自動解鎖你們的專屬劇情結局！
+        </div>
+      </div>
+
+      <!-- 第四部分：代表物圖文拼貼卡（可打字 + 可上傳海報/封面圖片） -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="mb-4">
+          <h3 class="text-base font-extrabold text-sky-600">④ 代表物圖文拼貼卡（可打字 ＋ 可上傳海報 / 封面圖片）</h3>
+          <p class="text-xs text-slate-500 mt-0.5">只打字、只傳圖或圖文並茂都可以！留空的卡片在生成最終長圖時會自動隱藏。</p>
+        </div>
+        <div id="friend-media-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- 匯出朋友問卷高清長圖 -->
+      <div class="glass-panel rounded-3xl p-5 text-center">
+        <button onclick="exportFriendImage()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-pink-500 shadow-lg shadow-indigo-200 hover:opacity-95 transition">
+          🖼️ 生成高清朋友問卷圖文長圖（含海報拼貼）
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 高清圖片預覽與下載彈窗 -->
+  <div id="export-modal" class="fixed inset-0 z-[10000] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <span class="font-extrabold text-sm text-slate-800">✨ 檔案長圖已生成（手機 / iPad 可直接長按圖片儲存）</span>
+        <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 bg-slate-50 flex justify-center">
+        <img id="exported-img-preview" class="max-w-full h-auto rounded-xl shadow-md" alt="生成結果" />
+      </div>
+      <div class="px-5 py-3 border-t border-slate-100 flex justify-end gap-2 bg-white">
+        <a id="download-img-link" download="archive.png" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-500 hover:bg-indigo-600 cursor-pointer">
+          ⬇️ 直接下載 PNG 圖片
+        </a>
+        <button onclick="closeExportModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ==================== 1. 調色盤色階定義 ====================
+const PALETTES = {
+  standard: [
+    { label: '狂熱', emoji: '🔴', color: '#f43f5e', bg: '#ffe4e6', score: 5 },
+    { label: '喜歡', emoji: '🟡', color: '#f59e0b', bg: '#fef3c7', score: 4 },
+    { label: '接受', emoji: '🟢', color: '#10b981', bg: '#d1fae5', score: 3 },
+    { label: '無感', emoji: '🔵', color: '#0ea5e9', bg: '#e0f2fe', score: 2 },
+    { label: '避雷', emoji: '🟣', color: '#9333ea', bg: '#f3e8ff', score: 1 },
+    { label: '天雷', emoji: '⚫', color: '#1e293b', bg: '#e2e8f0', score: 0 }
+  ],
+  anger: [
+    { label: '完全唔嬲', emoji: '⚪', color: '#94a3b8', bg: '#f1f5f9', score: 0 },
+    { label: '少少介意', emoji: '🟡', color: '#f59e0b', bg: '#fef3c7', score: 1 },
+    { label: '開始黑面', emoji: '🟠', color: '#f97316', bg: '#ffedd5', score: 2 },
+    { label: '幾嬲下', emoji: '🔴', color: '#ef4444', bg: '#fee2e2', score: 3 },
+    { label: '極度火滾', emoji: '🟣', color: '#9333ea', bg: '#f3e8ff', score: 4 },
+    { label: '即刻絕交', emoji: '⚫', color: '#1e293b', bg: '#e2e8f0', score: 5 }
+  ]
+};
+
+// ==================== 2. 五大表格資料庫 ====================
+const TABLES_DATA = {
+  smut: {
+    id: 'smut',
+    tabName: '🔥 車文 Play 表',
+    title: '車文 Play 偏好全集（155 項）',
+    desc: '115 項直白通用 Play ＋ GL 百合專區（20 項）＋ BL 耽美專區（20 項），空白專區出圖自動摺疊',
+    paletteType: 'standard',
+    axes: ['純愛溫存', '感官刺激', '掌控張力', '場景獵奇', '體力強度'],
+    categories: [
+      {
+        name: '溫存與前戲愛撫（25 項）',
+        axis: 0,
+        items: [
+          '法式深吻', '耳垂輕咬', '鎖骨種草莓', '十指緊扣', '額頭相抵',
+          '呼吸交纏', '指尖描摹輪廓', '隔衣愛撫', '背後環抱親吻', '掌心貼合',
+          '輕撫脊椎線', '親吻眼瞼', '舔舐指節', '胸前揉捏', '低語誘哄',
+          '體溫相貼', '撫摸頭髮', '親吻腰窩', '大腿內側摩挲', '鼻尖輕蹭',
+          '解扣子挑逗', '慢節奏研磨', '事後相擁溫存', '清晨賴床親吻', '幫對方擦汗整理'
+        ]
+      },
+      {
+        name: '體位與深入互動（25 項）',
+        axis: 4,
+        items: [
+          '口交', '深喉', '69式互舔', '傳教士正入', '後入式',
+          '女上位騎乘', '面對面坐姿抱入', '側臥交纏', '站立抬腿後入', '按在牆邊頂入',
+          '鏡前直視交合', '桌面邊緣抬腰', '完全深處頂撞', '淺抽慢磨', '快節奏衝刺',
+          '頂到敏感點停頓', '雙腿扛肩深壓', '俯臥壓身進入', '抱起懸空交合', '反覆進出挑逗',
+          '手指擴張愛撫', '雙指同時深入', '潮吹失控', '連續高潮不給喘息', '同時達到頂點'
+        ]
+      },
+      {
+        name: '掌控與主導張力（25 項）',
+        axis: 2,
+        items: [
+          '手腕按壓頭頂', '單手扣住雙腕', '輕掐下巴抬頭', '矇眼剝奪視覺', '領帶/絲帶綁手',
+          '項圈牽引', '輕拍臀部懲罰', '言語羞辱調教', '溫柔命令服從', '不准出聲忍耐',
+          '求饒才肯繼續', '強勢壁咚壓制', '控制高潮節奏', '寸止挑逗忍耐', '咬住衣領防叫出聲',
+          '強制對視不准躲', '體型差完全壓制', '居高臨下俯視', '反客為主逆推', '半推半就迎合',
+          '哭腔求慢一點', '失神呢喃叫名字', '留下明顯咬痕', '宣示主權標記', '事後反差哄抱'
+        ]
+      },
+      {
+        name: '感官道具與服裝（20 項）',
+        axis: 1,
+        items: [
+          '襯衫半敞濕透', '黑絲/過膝襪', '蕾絲內衣', '西裝暴徒不脫完', '眼鏡不摘直接來',
+          '振動棒/跳蛋', '遙控道具出門', '潤滑油推拿全背', '冰塊刺激敏感處', '溫熱蠟油滴落',
+          '羽毛輕掃挑逗', '鈴鐺腳鍊', '香水味瀰漫', '鏡子反射全身', '落地窗夜景背景',
+          '絲綢床單摩擦', '浴缸泡泡共浴', '花灑水霧濕身', '相機/手機留念', '遮眼緞帶'
+        ]
+      },
+      {
+        name: '場景與特殊情境（20 項）',
+        axis: 3,
+        items: [
+          '雨夜室內纏綿', '廚房料理台邊', '沙發深夜偷歡', '書房辦公桌', '車內後座空間',
+          '飯店落地窗前', '更衣室隔間屏息', '門外有人經過刺激', '微醺酒後失控', '久別重逢急切',
+          '吵架後床頭和好', '病中弱氣依賴', '生日專屬縱容', '清晨半夢半醒', '停電燭光氛圍',
+          '溫泉私湯水下', '露台夜風微涼', '電梯關門瞬間擁吻', '晨光透進白被單', '旅行民宿陌生床鋪'
+        ]
+      },
+      {
+        name: '🌸 GL 百合專區（20 項 · 未填出圖自動摺疊）',
+        axis: 0,
+        collapsible: true,
+        tag: 'gl',
+        items: [
+          '磨豆腐/磨鏡交疊', '穿戴式道具/Strap-on', '雙人指交互慰', '長髮垂落掃過胸口', '唇膏印蹭滿頸側',
+          '互攻/Switch切換', '胸貼胸乳尖磨蹭', '腿間緊密交纏', '雙舌交纏細膩深吻', '指尖輕刮敏感帶',
+          '幫對方解開內衣扣', '香肩咬痕與紅暈', '耳邊低喘軟語誘哄', '共穿同一件寬大襯衫', '沐浴後幫對方吹髮調情',
+          '鏡前從背後環抱愛撫', '十指交扣按進枕頭', '敏感點反覆打圈按壓', '高潮時抓緊對方肩膀', '事後互相親吻指尖'
+        ]
+      },
+      {
+        name: '🌊 BL 耽美專區（20 項 · 未填出圖自動摺疊）',
+        axis: 2,
+        collapsible: true,
+        tag: 'bl',
+        items: [
+          '前列腺精準按壓', '後穴手指漸進擴張', '道具擴張預熱', '體型差背後完全包裹', '扯鬆領帶綁住手腕',
+          '襯衫袖箍未除直接做', '喉結滾動被親吻舔舐', '腹肌緊繃汗水滑落', '跨坐腰間主動吞吐', '雙龍/多道具刺激',
+          '強制按腰深頂不退', '低沉嗓音貼耳喘息', '相互手淫同步釋放', '浴室抵在瓷磚牆後入', '西裝褲半褪凌亂感',
+          '咬住對方肩膀忍耐低吼', '事後溫水細心清理', '互攻/年下反攻壓制', '背肌抓出紅痕', '清晨醒來貼背相擁'
+        ]
+      }
+    ]
+  },
+
+  couple_daily: {
+    id: 'couple_daily',
+    tabName: '🧸 情侶日常情節',
+    title: '情侶／CP 日常相處情節表（120 項）',
+    desc: '具體生活相處畫面喜愛度測試：看看你最心動哪種日常煙火氣',
+    paletteType: 'standard',
+    axes: ['居家黏膩', '生活默契', '儀式浪漫', '照顧依賴', '玩鬧趣味'],
+    categories: [
+      {
+        name: '居家窩居與休息（25 項）',
+        axis: 0,
+        items: [
+          '食完飯一齊攤喺梳化睇電視', '夜晚各自睇書但腳貼腳', '一齊沖涼幫對方洗頭', '夜晚一齊攬住公仔瞓', '幫對方吹乾濕頭髮',
+          '星期日賴床到中午唔願郁', '喺梳化瞓著咗幫對方冚被', '冬天凍冰冰將手塞入對方衫袋', '一人戴一邊耳機聽同一首歌', '窩喺被窩用平板睇戲',
+          '互相幫對方敷面膜', '靠喺對方膊頭打瞌睡', '一齊砌模型或拼圖', '輪流幫對方按摩膊頭', '着同一套情侶睡衣',
+          '早晨刷牙企喺鏡前逼埋一齊', '午睡醒來迷迷糊糊討抱抱', '熄燈後喺床頭傾心事傾到半夜', '互相幫對方剪指甲/掏耳朵', '雨天留喺屋企聽雨聲發呆',
+          '搶同一張被冚又分返一半', '坐喺地毯背靠背打機', '餵對方食切好嘅生果', '病咗嗰陣留喺床邊照顧', '出門前玄關必備道別吻'
+        ]
+      },
+      {
+        name: '飲食與下廚煙火（25 項）',
+        axis: 1,
+        items: [
+          '一齊行超市推車仔買餸', '一人煮飯一人喺隔離打下手', '半夜肚餓一齊煮公仔麵食', '分食同一份外賣甜品', '幫對方夾走唔食嘅蔥/芫荽',
+          '互相餵食對方碗入面嘅餸', '一齊整簡易早餐煎蛋多士', '飲同一杯飲品用同一支飲管', '試新餐廳排隊一齊傾計', '行街買小食你一啖我一啖',
+          '記住對方飲品少甜定走冰', '深夜一齊落樓下買宵夜', '一齊整蛋糕或曲奇整到成面粉', '食辣食到面紅互相遞水', '食完飯猜包剪揼決定邊個洗碗',
+          '為對方剥蝦殼/拆蟹肉', '冬天一齊打邊爐搶肥牛', '週末特登早起去飲茶', '買齊零食囤喺屋企煲劇食', '對方加班時送熱湯或外賣',
+          '一齊研究新食譜試伏', '逛夜市由街頭食到街尾', '分享最後一啖雪糕', '朝早幫對方沖好咖啡/奶茶', '記念日一齊燭光晚餐'
+        ]
+      },
+      {
+        name: '外出逛街與約會（25 項）',
+        axis: 2,
+        items: [
+          '落雨天共撐一把遮膊頭濕晒', '過馬路自然拖實對方隻手', '行街幫對方拎重嘢同手袋', '喺影相亭拍四格鬼臉大頭貼', '去水族館睇水母影剪影',
+          '夜晚喺海濱長廊散步吹風', '去遊樂園一齊坐摩天輪', '幫對方影好多張好睇嘅生活照', '行書店各自揀一本書送俾對方', '去戲院睇午夜場戲',
+          '搭長途車靠住對方膊頭瞓', '去貓咪/狗狗咖啡店撸寵物', '逛 IKEA 幻想未來屋企佈置', '夜晚坐車兜風聽住歌睇夜景', '去郊外野餐鋪野餐墊',
+          '冬日一齊行聖誕燈飾市集', '行街見到啱對方嘅衫直接買', '去夾公仔機夾公仔送俾對方', '一齊去美術館/展覽慢慢行', '去沙灘赤腳行沙踩浪花',
+          '喺陌生城市小巷隨意探店', '睇日落由黃昏坐到天黑', '去唱片店/雜貨店尋寶', '行到腳攰搵間 cafe 坐低歇腳', '約會結束送到屋企樓下唔捨得走'
+        ]
+      },
+      {
+        name: '日常玩鬧與小互動（25 項）',
+        axis: 4,
+        items: [
+          '無端端戳對方塊面或酒窩', '互發醜照/搞笑 sticker 洗版', '偷著對方寬大外套喺屋企行', '突然從背後熊抱嚇對方一跳', '幫對方改只有兩個人知嘅花名',
+          '玩遊戲特登讓賽或者瘋狂挑釁', '鬥嘴鬥唔贏就撒嬌賴皮', '錄低對方瞓著打鼻鼾嘅聲', '互相模仿對方講嘢語氣', '喺手背畫公仔或寫字',
+          '突然對望三秒忍唔住笑場', '一齊跟住電視跳舞亂扭', '搶對方手機自拍幾十張相', '冬天用冰冷手掌貼對方頸後', '喺霧氣玻璃窗畫心心',
+          '玩猜謎語/真心話大冒險', '比賽邊個眨眼先輸', '出街行路故意踩對方影子', '互相幫對方襯第二日出街嘅衫', '講冷笑話只有對方識笑',
+          '偷偷喺對方袋入面塞零食紙條', '一齊學對方母語/方言講情話', '用同一款手機殼或鎖匙扣', '無聊時數對方眼睫毛', '每次見面第一時間要抱十秒'
+        ]
+      },
+      {
+        name: '貼心照顧與偏愛（20 項）',
+        axis: 3,
+        items: [
+          '記得對方隨口提過想要嘅小禮物', '生理期/唔舒服時提前準備暖水袋', '行路永遠行喺馬路外側保護對方', '過敏或唔食嘅嘢全部牢記在心', '手機相簿設對方做鎖屏桌布',
+          '無論幾忙都會抽空覆一句報平安', '對方情緒低落時靜靜陪喺身邊', '幫對方綁鬆咗嘅鞋帶', '食飯前主動幫對方燙餐具遞紙巾', '出遠門幫對方執好行李清單',
+          '人群入面第一眼就望向對方', '堅定站喺對方嗰邊撐腰', '飲醉酒後溫柔照顧唔發脾氣', '定期寫手寫心意卡或短訊', '剪完新髮型第一時間真心讚好睇',
+          '幫對方揉暖凍僵嘅雙腳', '願意陪對方做自己原本唔熟嘅興趣', '有好消息第一個想同對方分享', '吵架唔隔夜當晚傾掂抱抱', '眼神永遠帶住偏愛同笑意'
+        ]
+      }
+    ]
+  },
+
+  anger: {
+    id: 'anger',
+    tabName: '💢 遇事生氣程度',
+    title: '遇事生氣程度校準表（120 項）',
+    desc: '直接按事件對你的惹火程度填色（⚪ 完全唔嬲 → ⚫ 即刻絕交），測試你的真實底線！',
+    paletteType: 'anger',
+    axes: ['時間失信', '感情邊界', '尊重禮貌', '金錢物品', '社交溝通'],
+    categories: [
+      {
+        name: '時間與約會失信（24 項）',
+        axis: 0,
+        items: [
+          '約會無故遲到半個鐘以上', '出門口前五分鐘先臨時放飛機', '遲到仲要完全唔講聲對唔住', '約好咗轉頭唔認數話唔記得', '次次約親都永遠遲到成習慣',
+          '明明未出門但呃你話「喺車度」', '約好食飯到場先話改去第二度', '旅行出發前一晚先話唔去', '答應咗幫手臨急先甩底', '趕時間出門仲喺度慢慢化妝執嘢',
+          '講好去邊玩到步先黑面話唔想去', '約好睇戲開場十分鐘先到', '借口多多推卸遲到責任', '臨時帶埋唔熟嘅外人一齊赴約', '約會全程低頭撳手機唔理人',
+          '講好一齊溫習/做嘢結果全程偷懶', '排隊排到一半突然話唔食走人', '事前唔問過你就幫你應承人哋局', '約好幾點返屋企失聯到凌晨', '紀念日/生日完全唔記得',
+          '早約好嘅飯局因為別人一句就推掉你', '每次見面都急住走好似趕下場', '叫你等佢收工結果等足兩個鐘', '行程改完又改令你白走一趟'
+        ]
+      },
+      {
+        name: '感情與伴侶邊界（24 項）',
+        axis: 1,
+        items: [
+          '明知你有另一半仲刻意撬牆腳', '另一半同前度仲保持曖昧聯絡', '偷睇你手機聊天紀錄同相簿', '同異性單獨夜出唔提前報備', '喺異性面前刻意貶低你抬高自己',
+          '隱瞞感情狀況扮單身識新朋友', '保留前度送嘅貼身定情信物', '冷暴力唔覆機唔溝通拖足幾日', '一吵架就動不動講「分手」威脅', '將兩個人私密吵架內容周圍唱',
+          '雙重標準管死你但自己乜都得', '喺你面前狂讚其他異性身材樣貌', '節日禮物求其敷衍甚至轉送二手嘢', '明知你介意某個人仲成日同佢玩', '翻舊帳次次吵架都攞返三年前出嚟講',
+          '唔公開戀情喺社交平台扮冇拍拖', '情緒勒索話「你愛我就應該點點點」', '約會時不斷望隔離枱靚仔靚女', '對你極度無耐性但對外人超溫柔', '欺騙你行蹤被當場撞破',
+          '拒絕溝通直接鎖門或者走人', '將你同佢前任作比較', '私下刪除同異性嘅可疑對話', '有事唔同你商量自己私自決定大事'
+        ]
+      },
+      {
+        name: '尊重與言語態度（24 項）',
+        axis: 2,
+        items: [
+          '當眾落你面令你下唔到台', '未問過你同意就公開你嘅醜照', '你認真講心事佢喺度敷衍笑', '用命令語氣使喚你做嘢唔講唔該', '打斷你講嘢自顧自講自己',
+          '對服務員態度極度惡劣無禮貌', '背後講你是非被你親耳聽到', '拿你嘅外貌或身材缺點開玩笑', '明知你唔鍾意仲係咁踩你痛處', '做錯事死不認錯仲反過來怪你小氣',
+          '未經允許亂翻你房間抽屜或私人物品', '講嘢陰陽怪氣單單打打', '你辛苦準備嘅心意被佢一句潑冷水', '睇唔起你鍾意嘅偶像/動漫/興趣', '喺你面前自大吹噓貶低其他人',
+          '開低級玩笑令全場尷尬', '隨便將你嘅秘密當八卦講俾人聽', '食飯不停吧唧嘴或者吐骨周圍放', '唔敲門直接推開你房門', '你病咗唔關心仲嫌你麻煩',
+          '經常否定你嘅努力話「有幾難啫」', '借你嘅成就去喺別人面前威', '態度敷衍滿口「隨便、是但、冇所謂」', '對你發完無名火事後當冇事發生'
+        ]
+      },
+      {
+        name: '金錢與物品損壞（24 項）',
+        axis: 3,
+        items: [
+          '借錢唔還仲喺社交平台曬名牌旅行', '借咗你心愛嘅嘢整爛咗唔出聲', '食飯夾錢次次都扮唔記得轉數', '未問過你直接用你嘅化妝品/護膚品', '代購幫買完嘢先話唔要棄單',
+          'AA制算到幾毫子但自己食最多', '借你衫着完污糟咗唔洗就還', '說好請客埋單時突然話唔夠錢', '貪小便宜順手牽羊攞走你嘅嘢', '整花你新買嘅電話/袋仲話「睇唔出」',
+          '成日問你「可唔可以免費幫我整/畫」', '夾份買禮物送人結果錢全部你墊住', '未經同意亂撳你電腦/遊戲存檔', '借你耳機用完黐滿耳垢', '叫外賣永遠只點貴嘢然後要求平分',
+          '欠錢被催還仲惡人先告狀話你計較', '送你明顯係贈品或過期嘅禮物', '喺你屋企食嘢整污糟梳化唔清理', '霸佔你嘅床位着鞋踩上去', '拎你嘅收藏周邊去送俾其他人',
+          '講好夾錢買飛搶到後突然話唔去', '經常性唔帶銀包要你長期墊支', '整跌你杯飲品連紙巾都唔遞一張', '亂拆你未開箱嘅快遞包裹'
+        ]
+      },
+      {
+        name: '社交與訊息溝通（24 項）',
+        axis: 4,
+        items: [
+          '訊息已讀唔回但轉頭見佢發 Story', '問緊急事半日唔覆只覆一個「？」', '連續發幾十條一分鐘語音轟炸', '睇戲/睇劇前故意劇透大結局', '群組入面專登無視你講嘅嘢',
+          '問佢意見永遠答「你決定啦」完事又嫌棄', '只喺有事求人嗰陣先會搵你', '半夜三更無急事係咁打電話嘈醒你', '轉發假新聞或迷信長輩圖洗版', '你發長文認真覆佢只覆「哦 / 嗯」',
+          '傾計全程只講自己完全唔問你近況', '見色忘友一拍拖就人間蒸發', '喺你面前狂曬命凡爾賽', '借你做擋箭牌去呃佢屋企人或伴侶', '拉你入啲莫名其妙嘅推銷/投票群',
+          '影合照只 P 靚自己完全唔理你表情', '約去旅行全程做甩手掌櫃唔做功課', '去到景點又嫌熱嫌攰黑面掃興', '成日問埋啲上網一秒就查到嘅問題', '別人讚你佢即刻插嘴搶風頭',
+          '把你當免費情緒垃圾桶日日放負', '你開心分享喜悅佢即刻泼冷水', '截圖你嘅私人對話轉發俾第三者', '明知你忙緊仲係咁催你即刻覆'
+        ]
+      }
+    ]
+  },
+
+  cp_dynamic: {
+    id: 'cp_dynamic',
+    tabName: '💞 CP 設定與關係',
+    title: 'CP 設定與關係張力偏好表（120 項）',
+    desc: '從身份反差到相處張力，測出你最容易垂直入坑的 CP 風味！',
+    paletteType: 'standard',
+    axes: ['宿命拉扯', '身份反差', '甜寵守護', '相愛相殺', '青梅日常'],
+    categories: [
+      {
+        name: '經典關係與身份（25 項）',
+        axis: 1,
+        items: [
+          '青梅竹馬兩小無猜', '死對頭變情人', '先婚後愛契約關係', '久別重逢破鏡重圓', '雙向暗戀互相試探',
+          '上下級/上司與秘書', '師徒年下禁忌張力', '保鏢與大小姐/少爺', '醫生與病人溫柔救贖', '明星與經紀人/站姐',
+          '學霸與學渣互補同桌', '轉校生與風雲人物', '合租室友日久生情', '假戲真做情侶檔', '皇室與騎士忠誠守護',
+          '神明與信徒跨越界線', '偵探與怪盜棋逢敵手', '鄰居每天陽台打招呼', '戰友生死與共', '網友奔現發現係熟人',
+          '前任重逢餘情未了', '代嫁/替身變真愛', '聯姻豪門表面夫妻', '同門師兄弟/姐妹', '孤兒院相依為命'
+        ]
+      },
+      {
+        name: '體型與氣質反差（25 項）',
+        axis: 1,
+        items: [
+          '最萌身高差', '年下小狼狗 × 年上御姐/哥哥', '高冷禁慾 × 陽光直球', '腹黑笑面虎 × 單純小白兔', '清冷美人 × 忠犬護衛',
+          '外冷內熱 × 外熱內冷', '強強聯手勢均力敵', '病弱美人 × 溫柔照顧者', '傲嬌嘴硬 × 耐心寵溺', '天然呆 × 操心老媽子',
+          '表面乖巧白切黑 × 真正大佬', '社恐內向 × 社牛開朗', '暴躁易怒 × 情緒穩定劑', '理智精英 × 感性藝術家', '毒舌互損 × 關鍵時刻護短',
+          '禁慾眼鏡控 × 撩人釣系', '野性不羈 × 斯文敗類', '話少行動派 × 話癆黏人精', '反差萌大力少女 × 斯文男生', '成熟穩重引導型戀人',
+          '雙潔純愛初戀感', '成熟大人極限推拉', '破碎感美強慘 × 救贖小太陽', '貓系傲嬌 × 犬系熱情', '冰山融化只對一人溫柔'
+        ]
+      },
+      {
+        name: '拉扯與曖昧名場面（25 項）',
+        axis: 0,
+        items: [
+          '眾目睽睽下桌底偷偷拖手', '酒後吐真言借醉撒嬌', '吃醋但死撐話「我邊有嬲」', '受傷幫對方處理傷口對視', '同床共枕劃三八線結果抱埋一齊',
+          '傘傾斜向對方自己淋濕半邊', '眼神拉絲全場只有佢哋知', '關鍵時刻擋喺對方身前', '失憶後依然本能心動', '故意製造偶遇等對方出現',
+          '記住對方所有微小習慣', '吵架冷戰但偷偷關心對方食飯未', '群像聚會入面只望住對方笑', '替對方解圍默契十足', '危急關頭只喊對方個名',
+          '暗中默默掃清所有障礙', '雨夜門前等候遞毛巾', '交換貼身信物做護身符', '公開場合護短霸氣宣示', '嘴上嫌棄身體好誠實照顧',
+          '只有對方先叫得郁嘅專屬特權', '對視一秒就明白對方暗示', '忍唔住偷親瞓著咗嘅對方', '誤會解開後緊緊相擁', '跨越多年依然一眼認出'
+        ]
+      },
+      {
+        name: '宿命與極限張力（25 項）',
+        axis: 3,
+        items: [
+          '陣營對立各為其主', '刀劍相向卻手下留情', '審訊室一明一暗心理博弈', '彼此唯一嘅軟肋與底線', '共用同一個秘密生死同盟',
+          '背叛表象下嘅暗中保護', '墜落瞬間毫不猶豫捉實手', '全天下為敵依然企喺你身邊', '雙向救贖走出過去陰影', '互相試探底線嘅危險遊戲',
+          '明知係陷阱依然甘願跳落去', '身份揭穿瞬間嘅震驚與心痛', '多年後身份對調重逢', '只准我欺負你唔准別人動你', '聯手反殺幕後黑手',
+          '極端環境下互相取暖求生', '克制隱忍到極點終於爆發', '彼此成為對方唯一活落去嘅理由', '並肩作戰背靠背信任', '破鏡重圓後更加珍惜',
+          '命運輪迴次次都愛上同一個人', '互相馴服成為彼此唯一', '為對方打破自己一向嘅原則', '從互相利用變成真心淪陷', '大結局並肩看世界安穩'
+        ]
+      },
+      {
+        name: '甜寵與治癒日常（20 項）',
+        axis: 2,
+        items: [
+          '日常互寵甜到蛀牙', '無條件偏心與信任', '互相治癒原生家庭創傷', '一齊為共同目標努力成長', '見家長獲得全員祝福',
+          '平淡日子入面充滿小驚喜', '互相係對方頭號粉絲', '隨時隨地報備安全感拉滿', '共同養一隻寵物組成小家庭', '老夫老妻式自然默契',
+          '低谷期不離不棄陪伴', '把對方寫進自己未來規劃', '日常擁抱親吻充電', '雙向奔赴毫無猜忌', '互相鼓勵成為更好嘅人',
+          '每次見面都像熱戀期', '細水長流陪伴到白頭', '只有喺對方面前先會露出幼稚一面', '一個眼神就遞上想要嘅嘢', '所有溫柔與耐性全部留俾你'
+        ]
+      }
+    ]
+  },
+
+  angst: {
+    id: 'angst',
+    tabName: '🥀 虐心類型偏好',
+    title: '虐心類型與刀子偏好表（110 項）',
+    desc: '按你對各種虐心橋段的喜愛／承受程度填色，看看你是玻璃渣愛好者還是純甜黨！',
+    paletteType: 'standard',
+    axes: ['誤會遺憾', '生死離別', '身份背負', '暗戀求不得', '虐後甜贖'],
+    categories: [
+      {
+        name: '誤會與錯過類（22 項）',
+        axis: 0,
+        items: [
+          '為保護對方故意講狠話趕人走', '陰差陽錯錯過最後一面', '誤會對方背叛其實係苦肉計', '未寄出嘅信多年後先被發現', '差一步就能講出口嘅真相',
+          '雙方各自以為對方唔愛自己', '記憶被篡改忘記最深愛嘅人', '擦肩而過卻認唔出對方', '時間差導致永遠慢一步', '聽到半句對話產生致命誤會',
+          '為成全對方默默退出祝福', '假裝冷漠轉身眼眶通紅', '約定好嘅地點只有一人苦等', '以為係替身其實一直係白月光', '臨別前冇好好道別留下一生遺憾',
+          '誤食毒藥/受重傷卻隱瞞唔講', '親手推開最想留低嘅人', '所有證據都指向對方係兇手', '多年後先知當年真相痛哭', '一句遲來嘅「對不起」',
+          '明明相愛卻因為現實被迫分開', '物是人非重回舊地只剩回憶'
+        ]
+      },
+      {
+        name: '暗戀與求而不得（22 項）',
+        axis: 3,
+        items: [
+          '長年單戀只能以朋友身份陪伴', '親手幫暗戀對象籌備婚禮', '永遠得唔到回應嘅深情', '成為對方眼中最可靠嘅局外人', '把愛意藏喺每一句日常關心入面',
+          '看著對方愛上別人還要笑住祝福', '只敢喺對方瞓著或背對時凝望', '做對方感情路上嘅軍師與傾訴對象', '所有偏愛都只能以「順便」做藉口', '直到離開都冇講出口嘅喜歡',
+          '明白彼此唔係同一個世界嘅人', '得唔到平等回應嘅單向付出', '喺對方最脆弱時陪伴天光後離開', '明明心痛仲要幫對方分析點追人', '多年後同學會再見依然心動但克制',
+          '只求對方平安幸福自己點都無所謂', '把對方隨手送嘅小物珍藏十幾年', '夢醒時分發現一切只係幻想', '永遠排喺對方理想與責任之後', '愛而不得只能化作守護',
+          '克制禮貌保持安全社交距離', '見證對方幸福後悄然退場'
+        ]
+      },
+      {
+        name: '身份立場與無奈（22 項）',
+        axis: 2,
+        items: [
+          '家族世仇注定唔可以一齊', '各為其主戰場相見不得不拔刀', '背負責任必須犧牲個人感情', '階級懸殊被現實無情拆散', '身份曝光後被對方視為騙子',
+          '為救全族/大局親手封印對方', '明知對方利用自己依然甘願配合', '立場對立只能暗中放水保護', '被逼娶/嫁給別人斷絕念想', '師門/組織規矩不容許動情',
+          '雙重間諜身份終有一日要攤牌', '背負罪名被最信任嘅人誤解', '為保對方清白獨自承擔所有罵名', '身不由己成為權力博弈棋子', '兩難抉擇之下被迫放棄愛情',
+          '親手斬斷彼此之間嘅羈絆', '曾經並肩作戰如今形同陌路', '身份對調後曾經嘅溫柔變成諷刺', '為大義犧牲小我留下一人孤獨', '明知無結果依然飛蛾撲火',
+          '背負宿命詛咒唔敢靠近對方', '被命運玩弄身不由己'
+        ]
+      },
+      {
+        name: '病痛與生死離別（22 項）',
+        axis: 1,
+        items: [
+          '絕症隱瞞病情笑住陪過最後日子', '為救對方擋下致命一擊', '以命換命用自己壽命續對方生機', '戰場/災難中生離死別最後擁抱', '失明/失聲前最後一次望住對方',
+          '懷中逐漸變冷嘅體溫', '大雪紛飛中獨自一人守住墓碑', '約定好下次旅行卻再也去唔到', '留下遺物或錄音陪伴餘生', '用盡最後力氣幫對方鋪好後路',
+          'BE 悲劇收尾意難平', '開放式結局生死未卜', '殉情同生共死', '一個人活成兩個人嘅模樣繼續前行', '白髮人送黑髮人/餘生漫長孤獨',
+          '最後一刻先聽到對方講「我愛你」', '靈魂消散前最後一個微笑', '病榻前緊握雙手不肯放開', '為救對方自廢武功/能力', '生死關頭推開對方自己留喺危險入面',
+          '多年後夢中重逢依然係少年模樣', '墓前放低對方最愛嘅一束花'
+        ]
+      },
+      {
+        name: '虐後回甘與追妻（22 項）',
+        axis: 4,
+        items: [
+          '虐完狠狠追妻/追夫火葬場', '真相大白後痛哭悔恨重新追回', '虐身虐心最後 HE 圓滿大結局', '經歷生死考驗後徹底打開心扉', '打破心防相擁而泣和解',
+          '曾經失去過先識得加倍珍惜', '破鏡重圓比從前更加甜蜜', '解開多年心結治癒所有傷痛', '從地獄爬返出嚟只為見你一面', '把欠對方嘅溫柔用餘生慢慢補償',
+          '苦盡甘來婚禮現場全員落淚', '失而復得緊緊抱住唔再放手', '經歷風雨後歸隱平淡幸福生活', '公開道歉還對方一個清白', '過去所有刀子都變成糖嘅鋪墊',
+          '双向奔赴填平所有遺憾', '重新認識彼此再愛一次', '守護對方慢慢走出陰影', '遲來嘅告白依然得到溫暖回應', '結局彩蛋甜蜜日常治癒人心',
+          '虐到胃痛但結局令人心滿意足', '所有委屈都有人替你討回公道'
+        ]
+      }
+    ]
+  }
+};
+
+// ==================== 3. 朋友了解問卷資料庫 ====================
+const FRIEND_DATA = {
+  habits: [
+    { q: '約會或見面時嘅時間觀念', guess: '你覺得佢通常會點？', self: '你平時通常會點？', opts: ['永遠早到等埋人', '準時踩點出現', '慣性遲到 5–15 分鐘', '出門前先話要遲半個鐘'] },
+    { q: '回覆訊息嘅真實節奏', guess: '佢覆你機通常係點？', self: '你覆朋友機通常係點？', opts: ['秒回狂魔隨時在線', '得閒一次過逐條認真覆', '意念回覆／已讀忘記覆', '只覆語音或者 Emoji'] },
+    { q: '食飯前嘅習慣動作', guess: '上菜嗰陣佢第一時間做乜？', self: '上菜嗰陣你第一時間做乜？', opts: ['相機食先影足十張', '急不及待即刻起筷', '主動幫大家分餐具斟水', '等別人動筷先跟住食'] },
+    { q: '社交電量耗盡嘅表現', guess: '佢攰嗰陣會有咩徵兆？', self: '你社交電量歸零會點？', opts: ['突然變靜放空發呆', '搵藉口提早返屋企充電', '表面照笑但眼神已死', '直接講「我冇電啦唔講嘢」'] },
+    { q: '網購與消費風格', guess: '佢買嘢通常屬於邊種？', self: '你買嘢通常屬於邊種？', opts: ['睇足幾十個評價先落單', '見到靚就衝動秒買', '湊免運湊到買多幾件', '極度理智冇需要絕不買'] },
+    { q: '遇到突發煩心事嘅反應', guess: '佢唔開心嗰陣會點處理？', self: '你唔開心嗰陣會點處理？', opts: ['即刻搵朋友瘋狂傾訴', '自己匿埋消化唔想人知', '靠食好嘢或者瞓覺解決', '表面扮冇事照樣講笑'] },
+    { q: '群組入面嘅擔當角色', guess: '佢喺群組通常係咩定位？', self: '你喺群組通常係咩定位？', opts: ['搞氣氛／瘋狂發 Meme 圖', '潛水觀察家偶爾冒水', '約局搞手負責訂位搵路', '理性分析／和事佬'] },
+    { q: '出街行街嘅步速與風格', guess: '同佢行街通常係點樣？', self: '你出街行街通常係點樣？', opts: ['目標明確買完即走', '漫無目的周圍慢慢睇', '見到得意小店就衝入去', '行陣就要搵間 Cafe 坐低'] }
+  ],
+  shorts: [
+    { q: '【短情景 1】臨時被約會對象放飛機', guess: '估佢第一反應會點？', self: '你第一反應會點？', opts: ['即刻自己去食餐好嘅', '嬲到即刻搵朋友狂呻', '鬆一口氣剛好返屋企攤', '表面話「冇所謂」心入面記仇'] },
+    { q: '【短情景 2】喺街撞見唔算好熟嘅舊同學', guess: '佢會點應對？', self: '你會點應對？', opts: ['熱情揮手寒暄幾句', '即刻低頭扮睇電話行過', '尷尬微笑點頭極速閃人', '拉住身邊朋友做擋箭牌'] },
+    { q: '【短情景 3】排隊半個鐘間餐廳比想像中難食', guess: '佢食完會點？', self: '你食完會點？', opts: ['邊食邊瘋狂吐槽影相避雷', '默默食完下次絕不再來', '算啦當買個教訓照樣開心', '認真上網寫千字差評'] },
+    { q: '【短情景 4】夜晚十二點突然收到朋友「得唔得閒傾兩句」', guess: '佢會點覆？', self: '你會點覆？', opts: ['二話不說即刻打電話過去', '問清楚發生咩事先決定', '第朝起身先覆「尋晚瞓咗」', '陪傾到凌晨做深夜樹洞'] }
+  ],
+  story: [
+    {
+      step: '第 1 步 · 出發前夕',
+      text: '星期六朝早約好一齊去郊外／離島一日遊，臨出門前突然落起毛毛雨，呢個時候會點決定？',
+      opts: [
+        { label: '照去！落雨別有一番風味，帶遮出發', tag: 'adventurous' },
+        { label: '即刻改行程轉去市區行商場歎冷氣', tag: 'flexible' },
+        { label: '問清楚對方意見，對方想去就陪去', tag: 'caring' }
+      ]
+    },
+    {
+      step: '第 2 步 · 途中插曲',
+      text: '去到半路發現原本想食嗰間網紅小店今日竟然休息摸門釘，肚又開始餓，點算好？',
+      opts: [
+        { label: '隨便行入隔離一間街坊老字號試伏', tag: 'adventurous' },
+        { label: '即刻打開地圖搵評分最高嘅後備餐廳', tag: 'flexible' },
+        { label: '先買少少小食墊肚，慢慢行再算', tag: 'caring' }
+      ]
+    },
+    {
+      step: '第 3 步 · 下午高光',
+      text: '食飽之後天氣竟然放晴出太陽，見到一個超靚嘅打卡位，會點樣度過？',
+      opts: [
+        { label: '互相幫對方影足一百張寫真先肯走', tag: 'adventurous' },
+        { label: '影兩張合照留念，搵張長凳坐低吹風傾計', tag: 'caring' },
+        { label: '買杯凍飲邊行邊探索隱藏小巷', tag: 'flexible' }
+      ]
+    },
+    {
+      step: '第 4 步 · 突發小意外',
+      text: '準備回程時發現尾班車／船啱啱開走，下一班要等成 45 分鐘，氣氛會變成點？',
+      opts: [
+        { label: '笑住自嘲「咁都有得中」，順便喺附近買手信', tag: 'adventurous' },
+        { label: '冷靜查其他交通工具或者直接 Call 車走', tag: 'flexible' },
+        { label: '怕對方攰，主動搵地方坐低買水俾對方飲', tag: 'caring' }
+      ]
+    },
+    {
+      step: '第 5 步 · 夜晚散場',
+      text: '終於返到市區各自返屋企，臨分開前嘅最後一個舉動係？',
+      opts: [
+        { label: '約定下次一定要再去食返今日摸門釘嗰間！', tag: 'adventurous' },
+        { label: '一返到屋企即刻 Send 晒今日影嘅相俾對方', tag: 'flexible' },
+        { label: '互相叮囑「返到屋企報個平安早啲休息」', tag: 'caring' }
+      ]
+    }
+  ],
+  mediaSlots: [
+    { id: 'song', title: '🎵 代表歌曲', placeholder: '輸入歌名 / 歌手（可上傳唱片封面）' },
+    { id: 'drama', title: '🎬 代表劇集 / 電影', placeholder: '輸入劇名 / 電影名（可上傳海報）' },
+    { id: 'anime', title: '✨ 代表動漫 / 漫畫', placeholder: '輸入作品名（可上傳宣傳圖）' },
+    { id: 'char', title: '🧸 最似嘅角色', placeholder: '輸入角色名字（可上傳角色圖）' },
+    { id: 'animal', title: '🐾 最似嘅動物塑', placeholder: '例如：薩摩耶、黑貓、水豚（可傳梗圖）' },
+    { id: 'vibe', title: '💭 諗起佢嘅畫面 / 飲品', placeholder: '輸入印象或飲品（可上傳相片）' }
+  ]
+};
+
+// ==================== 4. 狀態管理 ====================
+let currentMainMode = 'tables'; // 'tables' | 'friend'
+let currentThemeId = 'smut';
+let activeSwatchIdx = 0;
+
+// 保存 5 張表的填色狀態: { smut: { '0-1': 0 }, ... }
+const tableSelections = {
+  smut: {},
+  couple_daily: {},
+  anger: {},
+  cp_dynamic: {},
+  angst: {}
+};
+
+// 朋友問卷狀態
+let friendMode = 'guess'; // 'guess' | 'self'
+let avatarA = null;
+let avatarB = null;
+const friendAnswers = {
+  habits: {},
+  shorts: {},
+  story: {},
+  media: {} // { song: { text: '', img: DataURL } }
+};
+
+// ==================== 5. 初始化與渲染 ====================
+function init() {
+  renderThemeTabs();
+  loadTableTheme('smut');
+  renderFriendQuiz();
+}
+
+function switchMainMode(mode) {
+  currentMainMode = mode;
+  const paletteBar = document.getElementById('palette-bar');
+  const mainWrapper = document.getElementById('main-wrapper');
+  const secTables = document.getElementById('section-tables');
+  const secFriend = document.getElementById('section-friend');
+  const btnTables = document.getElementById('mode-btn-tables');
+  const btnFriend = document.getElementById('mode-btn-friend');
+
+  if (mode === 'tables') {
+    paletteBar.classList.remove('hidden-bar');
+    mainWrapper.classList.remove('pt-6');
+    mainWrapper.classList.add('pt-24', 'sm:pt-20');
+    secTables.classList.remove('hidden');
+    secFriend.classList.add('hidden');
+    btnTables.className = 'px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm bg-white text-indigo-600';
+    btnFriend.className = 'px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-700';
+  } else {
+    paletteBar.classList.add('hidden-bar');
+    mainWrapper.classList.remove('pt-24', 'sm:pt-20');
+    mainWrapper.classList.add('pt-6');
+    secTables.classList.add('hidden');
+    secFriend.classList.remove('hidden');
+    btnFriend.className = 'px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm bg-white text-pink-600';
+    btnTables.className = 'px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-700';
+  }
+}
+
+// 渲染調色盤
+function renderSwatches() {
+  const theme = TABLES_DATA[currentThemeId];
+  const palette = PALETTES[theme.paletteType];
+  const container = document.getElementById('swatch-container');
+  container.innerHTML = palette.map((p, idx) => `
+    <button onclick="selectSwatch(${idx})"
+      class="swatch-btn flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border transition ${activeSwatchIdx === idx ? 'active-swatch ring-2 ring-indigo-400 bg-white' : 'bg-white/80 border-slate-200 opacity-85 hover:opacity-100'}"
+      style="color: ${p.color};">
+      <span>${p.emoji}</span>
+      <span>${p.label}</span>
+    </button>
+  `).join('');
+}
+
+function selectSwatch(idx) {
+  activeSwatchIdx = idx;
+  renderSwatches();
+}
+
+// 渲染 5 個主題切換掣
+function renderThemeTabs() {
+  const container = document.getElementById('theme-tabs');
+  container.innerHTML = Object.values(TABLES_DATA).map(t => `
+    <button onclick="loadTableTheme('${t.id}')"
+      id="tab-${t.id}"
+      class="px-3 py-2.5 rounded-xl text-xs font-extrabold transition border text-center ${currentThemeId === t.id ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white border-transparent shadow-md' : 'bg-white/80 text-slate-600 border-slate-100 hover:bg-white'}">
+      ${t.tabName}
+    </button>
+  `).join('');
+}
+
+function loadTableTheme(themeId) {
+  currentThemeId = themeId;
+  activeSwatchIdx = 0;
+  renderThemeTabs();
+  renderSwatches();
+
+  const theme = TABLES_DATA[themeId];
+  document.getElementById('current-table-title').textContent = theme.title;
+  document.getElementById('current-table-desc').textContent = theme.desc;
+
+  const container = document.getElementById('table-categories-container');
+  const selections = tableSelections[themeId];
+
+  container.innerHTML = theme.categories.map((cat, cIdx) => {
+    const collapseBtn = cat.collapsible
+      ? `<button onclick="toggleCatBody('cat-body-${cIdx}', this)" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-500 hover:bg-indigo-100">收合 / 展開</button>`
+      : '';
+
+    const cardsHtml = cat.items.map((item, iIdx) => {
+      const key = `${cIdx}-${iIdx}`;
+      const chosenLevel = selections[key];
+      const levelClass = chosenLevel !== undefined ? `level-${chosenLevel}` : '';
+      return `
+        <div id="card-${themeId}-${key}" onclick="toggleItem('${key}')" class="jelly-card ${levelClass}">
+          <span class="jelly-dot"></span>
+          <span class="text-xs sm:text-[13px] font-bold text-slate-700 leading-snug break-words">${item}</span>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="glass-panel rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800">${cat.name}</h3>
+          ${collapseBtn}
+        </div>
+        <div id="cat-body-${cIdx}" class="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
+          ${cardsHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateTableAnalysis();
+}
+
+function toggleCatBody(bodyId) {
+  const el = document.getElementById(bodyId);
+  if (el) el.classList.toggle('hidden');
+}
+
+function toggleItem(key) {
+  const selections = tableSelections[currentThemeId];
+  const card = document.getElementById(`card-${currentThemeId}-${key}`);
+
+  if (selections[key] === activeSwatchIdx) {
+    delete selections[key];
+    card.className = 'jelly-card';
+  } else {
+    selections[key] = activeSwatchIdx;
+    card.className = `jelly-card level-${activeSwatchIdx}`;
+  }
+  updateTableAnalysis();
+}
+
+function resetCurrentTable() {
+  tableSelections[currentThemeId] = {};
+  loadTableTheme(currentThemeId);
+}
+
+// ==================== 6. 五維雷達計算與動態評語 ====================
+function computeAnalysis() {
+  const theme = TABLES_DATA[currentThemeId];
+  const palette = PALETTES[theme.paletteType];
+  const selections = tableSelections[currentThemeId];
+
+  const axisTotals = [0, 0, 0, 0, 0];
+  const axisCounts = [0, 0, 0, 0, 0];
+  let totalFilled = 0;
+  let glScore = 0, blScore = 0;
+  const topItems = [];
+
+  Object.entries(selections).forEach(([key, levelIdx]) => {
+    const [cIdx, iIdx] = key.split('-').map(Number);
+    const cat = theme.categories[cIdx];
+    if (!cat) return;
+    const score = palette[levelIdx].score;
+    axisTotals[cat.axis] += score;
+    axisCounts[cat.axis] += 1;
+    totalFilled += 1;
+
+    if (cat.tag === 'gl') glScore += score;
+    if (cat.tag === 'bl') blScore += score;
+    if (levelIdx === 0) {
+      topItems.push(cat.items[iIdx]);
+    }
+  });
+
+  const radarValues = axisTotals.map((sum, idx) => {
+    if (axisCounts[idx] === 0) return 15;
+    return Math.min(100, Math.round((sum / (axisCounts[idx] * 5)) * 100));
+  });
+
+  // 找出最高分維度
+  let maxAxis = 0;
+  radarValues.forEach((v, i) => { if (v > radarValues[maxAxis]) maxAxis = i; });
+
+  let title = '等待填寫中⋯⋯';
+  let desc = '請先在上方點選色塊並點擊詞條進行標記，系統會即時計算你的五維分佈與專屬檔案評語。';
+
+  if (totalFilled > 0) {
+    const dominantAxisName = theme.axes[maxAxis];
+    if (currentThemeId === 'smut') {
+      let branchNote = '';
+      if (glScore > 0 && blScore > 0) {
+        branchNote = '同時在 GL 百合與 BL 耽美專區均有涉獵，屬於雙修全能型玩家！';
+      } else if (glScore > 0) {
+        branchNote = '在 GL 百合專區表現出明顯偏好，對細膩交纏與雙女主互動張力情有獨鍾。';
+      } else if (blScore > 0) {
+        branchNote = '在 BL 耽美專區投入度極高，偏愛強烈的力量感、掌控與張力拉扯。';
+      }
+      title = `【${dominantAxisName}】主導型玩家（已標記 ${totalFilled} 項）`;
+      desc = `你的五維雷達在「${dominantAxisName}」維度最為突出，說明你在閱讀或幻想時最看重這方面的氛圍與體驗。${branchNote}`;
+    } else if (currentThemeId === 'anger') {
+      const avg = axisTotals.reduce((a, b) => a + b, 0) / totalFilled;
+      title = avg >= 3.2 ? `【零容忍火山型】底線守護者` : avg >= 1.8 ? `【原則分明型】理智觀察家` : `【佛系寬容型】超好脾氣代表`;
+      desc = `在已評估的 ${totalFilled} 件事中，最容易觸動你情緒開關的是「${dominantAxisName}」類問題。只要不踩中你的核心地雷，平時其實相當好相處。`;
+    } else {
+      title = `【${dominantAxisName}】系偏好檔案（已標記 ${totalFilled} 項）`;
+      desc = `根據你的 ${totalFilled} 項填色分佈，「${dominantAxisName}」是你最核心的心動密碼，這類情節與設定最容易讓你產生強烈共鳴。`;
+    }
+  }
+
+  return { totalFilled, radarValues, title, desc, topItems: topItems.slice(0, 6) };
+}
+
+function updateTableAnalysis() {
+  const res = computeAnalysis();
+  document.getElementById('filled-counter').textContent = `已填 ${res.totalFilled} 項`;
+  document.getElementById('report-persona-title').textContent = res.title;
+  document.getElementById('report-persona-desc').textContent = res.desc;
+
+  const tagsEl = document.getElementById('report-tags');
+  tagsEl.innerHTML = res.topItems.map(t => `
+    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100">
+      ${PALETTES[TABLES_DATA[currentThemeId].paletteType][0].emoji} ${t}
+    </span>
+  `).join('');
+
+  drawRadarChart(document.getElementById('radar-canvas'), TABLES_DATA[currentThemeId].axes, res.radarValues);
+}
+
+function drawRadarChart(canvas, labels, values) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2;
+  const cy = h / 2 + 8;
+  const radius = 86;
+  const sides = 5;
+
+  // 畫 4 層同心五邊形網格
+  for (let layer = 1; layer <= 4; layer++) {
+    const r = (radius / 4) * layer;
+    ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const angle = (Math.PI * 2 * i) / sides - Math.PI / 2;
+      const x = cx + r * Math.cos(angle);
+      const y = cy + r * Math.sin(angle);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // 畫輻射軸線與文字
+  ctx.font = 'bold 12px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillStyle = '#475569';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i < sides; i++) {
+    const angle = (Math.PI * 2 * i) / sides - Math.PI / 2;
+    const x = cx + radius * Math.cos(angle);
+    const y = cy + radius * Math.sin(angle);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.stroke();
+
+    const lx = cx + (radius + 28) * Math.cos(angle);
+    const ly = cy + (radius + 22) * Math.sin(angle);
+    ctx.fillText(labels[i], lx, ly);
+  }
+
+  // 畫數據多邊形
+  ctx.beginPath();
+  for (let i = 0; i < sides; i++) {
+    const valRatio = Math.max(0.12, values[i] / 100);
+    const angle = (Math.PI * 2 * i) / sides - Math.PI / 2;
+    const x = cx + radius * valRatio * Math.cos(angle);
+    const y = cy + radius * valRatio * Math.sin(angle);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+  grad.addColorStop(0, 'rgba(99, 102, 241, 0.38)');
+  grad.addColorStop(1, 'rgba(236, 72, 153, 0.38)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = '#6366f1';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 畫頂點圓珠
+  for (let i = 0; i < sides; i++) {
+    const valRatio = Math.max(0.12, values[i] / 100);
+    const angle = (Math.PI * 2 * i) / sides - Math.PI / 2;
+    const x = cx + radius * valRatio * Math.cos(angle);
+    const y = cy + radius * valRatio * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#ec4899';
+    ctx.fill();
+  }
+}
+
+// ==================== 7. 朋友了解問卷邏輯 ====================
+function setFriendMode(mode) {
+  friendMode = mode;
+  const btnGuess = document.getElementById('fmode-guess');
+  const btnSelf = document.getElementById('fmode-self');
+  const cardB = document.getElementById('card-person-b');
+  const labelA = document.getElementById('label-name-a');
+
+  if (mode === 'guess') {
+    btnGuess.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 text-white shadow-sm transition';
+    btnSelf.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-indigo-600 transition';
+    cardB.classList.remove('hidden');
+    labelA.textContent = '填表人（我）';
+  } else {
+    btnSelf.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-pink-500 text-white shadow-sm transition';
+    btnGuess.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-indigo-600 transition';
+    cardB.classList.add('hidden');
+    labelA.textContent = '本尊名字（我自己）';
+  }
+  renderFriendQuiz();
+}
+
+function handleAvatarUpload(event, target) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    if (target === 'a') {
+      avatarA = e.target.result;
+      const img = document.getElementById('avatar-a-preview');
+      img.src = avatarA;
+      img.classList.remove('hidden');
+      document.getElementById('avatar-a-placeholder').classList.add('hidden');
+    } else {
+      avatarB = e.target.result;
+      const img = document.getElementById('avatar-b-preview');
+      img.src = avatarB;
+      img.classList.remove('hidden');
+      document.getElementById('avatar-b-placeholder').classList.add('hidden');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderFriendQuiz() {
+  // 1. 性格習慣
+  const habitsEl = document.getElementById('friend-habits-container');
+  habitsEl.innerHTML = FRIEND_DATA.habits.map((h, idx) => `
+    <div class="bg-white/75 rounded-2xl p-3.5 border border-white">
+      <div class="text-xs font-extrabold text-indigo-500 mb-0.5">${h.q}</div>
+      <div class="text-xs text-slate-500 mb-2">${friendMode === 'guess' ? h.guess : h.self}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        ${h.opts.map((opt, oIdx) => `
+          <button onclick="selectFriendOpt('habits', ${idx}, ${oIdx})"
+            class="quiz-opt ${friendAnswers.habits[idx] === oIdx ? 'selected' : ''}">
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  // 2. 短情景
+  const shortsEl = document.getElementById('friend-shorts-container');
+  shortsEl.innerHTML = FRIEND_DATA.shorts.map((s, idx) => `
+    <div class="bg-white/75 rounded-2xl p-3.5 border border-white">
+      <div class="text-xs font-extrabold text-purple-600 mb-0.5">${s.q}</div>
+      <div class="text-xs text-slate-500 mb-2">${friendMode === 'guess' ? s.guess : s.self}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        ${s.opts.map((opt, oIdx) => `
+          <button onclick="selectFriendOpt('shorts', ${idx}, ${oIdx})"
+            class="quiz-opt ${friendAnswers.shorts[idx] === oIdx ? 'selected' : ''}">
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  // 3. 連續長情景
+  const storyEl = document.getElementById('friend-story-container');
+  storyEl.innerHTML = FRIEND_DATA.story.map((st, idx) => `
+    <div class="bg-white/80 rounded-2xl p-4 border border-pink-100/80">
+      <div class="text-xs font-extrabold text-pink-500 mb-1">${st.step}</div>
+      <div class="text-xs sm:text-sm font-bold text-slate-700 mb-2.5">${st.text}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        ${st.opts.map((opt, oIdx) => `
+          <button onclick="selectFriendOpt('story', ${idx}, ${oIdx})"
+            class="quiz-opt ${friendAnswers.story[idx] === oIdx ? 'selected' : ''}">
+            ${opt.label}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+  updateStoryEnding();
+
+  // 4. 代表物圖文拼貼卡
+  const mediaEl = document.getElementById('friend-media-container');
+  mediaEl.innerHTML = FRIEND_DATA.mediaSlots.map(slot => {
+    const saved = friendAnswers.media[slot.id] || { text: '', img: null };
+    return `
+      <div class="bg-white/80 rounded-2xl p-3.5 border border-white flex flex-col gap-2.5">
+        <div class="text-xs font-extrabold text-sky-600">${slot.title}</div>
+        <label class="relative w-full h-32 rounded-xl bg-gradient-to-br from-sky-50 to-pink-50 border-2 border-dashed border-sky-200 flex flex-col items-center justify-center cursor-pointer overflow-hidden hover:border-indigo-400 transition">
+          ${saved.img
+            ? `<img src="${saved.img}" class="w-full h-full object-cover" />`
+            : `<span class="text-xs font-bold text-sky-500">＋ 點擊上傳海報 / 封面圖</span><span class="text-[11px] text-slate-400 mt-0.5">（可留空只打字）</span>`
+          }
+          <input type="file" accept="image/*" class="hidden" onchange="handleMediaUpload(event, '${slot.id}')" />
+        </label>
+        <div class="flex items-center gap-1.5">
+          <input type="text" value="${saved.text || ''}"
+            oninput="updateMediaText('${slot.id}', this.value)"
+            placeholder="${slot.placeholder}"
+            class="flex-1 px-3 py-1.5 rounded-xl text-xs bg-white border border-slate-200 focus:outline-none focus:border-sky-400" />
+          ${saved.img ? `<button onclick="clearMediaImg('${slot.id}')" class="px-2 py-1.5 rounded-xl text-xs bg-rose-50 text-rose-500 font-bold">刪圖</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectFriendOpt(group, qIdx, oIdx) {
+  friendAnswers[group][qIdx] = oIdx;
+  renderFriendQuiz();
+}
+
+function updateStoryEnding() {
+  const answers = friendAnswers.story;
+  const count = Object.keys(answers).length;
+  const endEl = document.getElementById('friend-story-ending');
+  if (count < 5) {
+    endEl.textContent = `已完成 ${count} / 5 步，完成全部 5 步連續選擇後會解鎖專屬劇情結局！`;
+    return;
+  }
+  const counts = { adventurous: 0, flexible: 0, caring: 0 };
+  FRIEND_DATA.story.forEach((st, idx) => {
+    const tag = st.opts[answers[idx]].tag;
+    counts[tag] += 1;
+  });
+  let ending = '';
+  if (counts.adventurous >= 3) {
+    ending = '🌟 劇情結局：【隨遇而安探險家】—— 就算落雨摸門釘走甩尾班車都一樣玩得超盡興，係最佳冒險旅伴！';
+  } else if (counts.flexible >= 3) {
+    ending = '🧭 劇情結局：【神級應變指揮官】—— 永遠有 Plan B 兜底，同佢出街完全唔使帶腦，安全感爆棚！';
+  } else {
+    ending = '🌷 劇情結局：【滿分貼心小太陽】—— 處處顧及同伴感受與節奏，係相處起嚟最舒服治癒嘅神仙拍檔！';
+  }
+  endEl.textContent = ending;
+}
+
+function handleMediaUpload(event, slotId) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    if (!friendAnswers.media[slotId]) friendAnswers.media[slotId] = { text: '', img: null };
+    friendAnswers.media[slotId].img = e.target.result;
+    renderFriendQuiz();
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateMediaText(slotId, val) {
+  if (!friendAnswers.media[slotId]) friendAnswers.media[slotId] = { text: '', img: null };
+  friendAnswers.media[slotId].text = val;
+}
+
+function clearMediaImg(slotId) {
+  if (friendAnswers.media[slotId]) {
+    friendAnswers.media[slotId].img = null;
+    renderFriendQuiz();
+  }
+}
+
+// ==================== 8. 原生 2X 高清 Canvas 長圖生成引擎 ====================
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+  const chars = text.split('');
+  let line = '';
+  let currY = y;
+  for (let i = 0; i < chars.length; i++) {
+    const testLine = line + chars[i];
+    if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+      ctx.fillText(line, x, currY);
+      line = chars[i];
+      currY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, currY);
+  return currY + lineHeight;
+}
+
+function showExportModal(dataUrl, filename) {
+  const modal = document.getElementById('export-modal');
+  const img = document.getElementById('exported-img-preview');
+  const link = document.getElementById('download-img-link');
+  img.src = dataUrl;
+  link.href = dataUrl;
+  link.download = filename;
+  modal.classList.remove('hidden');
+}
+
+function closeExportModal() {
+  document.getElementById('export-modal').classList.add('hidden');
+}
+
+// 匯出【偏好填表館】5 欄長圖
+function exportTableImage() {
+  const theme = TABLES_DATA[currentThemeId];
+  const palette = PALETTES[theme.paletteType];
+  const selections = tableSelections[currentThemeId];
+  const nickname = document.getElementById('table-nickname').value.trim();
+  const analysis = computeAnalysis();
+
+  // 過濾出需要顯示的分類（collapsible 且 0 項已填則自動摺疊隱藏）
+  const visibleCats = theme.categories.map((cat, cIdx) => {
+    let filledInCat = 0;
+    cat.items.forEach((_, iIdx) => {
+      if (selections[`${cIdx}-${iIdx}`] !== undefined) filledInCat++;
+    });
+    return { ...cat, cIdx, filledInCat };
+  }).filter(cat => !(cat.collapsible && cat.filledInCat === 0));
+
+  const scale = 2;
+  const width = 1000;
+  const pad = 40;
+  const cols = 5;
+  const gap = 10;
+  const cellW = (width - pad * 2 - gap * (cols - 1)) / cols;
+  const cellH = 44;
+
+  // 計算總高度
+  let totalH = 210; // 頂部標題 + 圖例區
+  visibleCats.forEach(cat => {
+    const rows = Math.ceil(cat.items.length / cols);
+    totalH += 50 + rows * (cellH + gap) + 22;
+  });
+  totalH += 340; // 底部雷達圖 + 評語區
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width * scale;
+  canvas.height = totalH * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // 夢幻粉藍漸層背景
+  const bgGrad = ctx.createLinearGradient(0, 0, width, totalH);
+  bgGrad.addColorStop(0, '#f4f7ff');
+  bgGrad.addColorStop(0.5, '#eef6ff');
+  bgGrad.addColorStop(1, '#fdf2f8');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, width, totalH);
+
+  // 頂部標題區
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 28px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(theme.title, pad, 58);
+
+  ctx.fillStyle = '#6366f1';
+  ctx.font = 'bold 16px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(nickname ? `填表人：${nickname}   ｜   已標記 ${analysis.totalFilled} 項` : `已標記 ${analysis.totalFilled} 項`, pad, 90);
+
+  // 圖例色塊列
+  let legendX = pad;
+  palette.forEach(p => {
+    roundRect(ctx, legendX, 112, 138, 34, 17);
+    ctx.fillStyle = p.bg;
+    ctx.fill();
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = p.color;
+    ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${p.emoji} ${p.label}`, legendX + 69, 134);
+    legendX += 150;
+  });
+
+  let currY = 175;
+
+  // 繪製各分類 5 欄網格
+  visibleCats.forEach(cat => {
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 18px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(cat.name, pad, currY + 22);
+    currY += 36;
+
+    cat.items.forEach((item, iIdx) => {
+      const r = Math.floor(iIdx / cols);
+      const c = iIdx % cols;
+      const x = pad + c * (cellW + gap);
+      const y = currY + r * (cellH + gap);
+      const levelIdx = selections[`${cat.cIdx}-${iIdx}`];
+
+      roundRect(ctx, x, y, cellW, cellH, 10);
+      if (levelIdx !== undefined) {
+        ctx.fillStyle = palette[levelIdx].bg;
+        ctx.fill();
+        ctx.strokeStyle = palette[levelIdx].color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.8)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 13px "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(item, x + cellW / 2, y + 27);
+    });
+
+    const rows = Math.ceil(cat.items.length / cols);
+    currY += rows * (cellH + gap) + 22;
+  });
+
+  // 底部報告卡片
+  roundRect(ctx, pad, currY, width - pad * 2, 290, 24);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.fill();
+  ctx.strokeStyle = '#e0e7ff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 畫小雷達圖於左側
+  const rCanvas = document.createElement('canvas');
+  rCanvas.width = 300;
+  rCanvas.height = 260;
+  drawRadarChart(rCanvas, theme.axes, analysis.radarValues);
+  ctx.drawImage(rCanvas, pad + 20, currY + 15);
+
+  // 右側評語文字
+  const textX = pad + 350;
+  ctx.fillStyle = '#ec4899';
+  ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('✦ 專屬檔案分析結論 ✦', textX, currY + 45);
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 21px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(analysis.title, textX, currY + 80);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '15px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  wrapCanvasText(ctx, analysis.desc, textX, currY + 115, width - pad * 2 - 380, 24);
+
+  showExportModal(canvas.toDataURL('image/png'), `${theme.id}_archive.png`);
+}
+
+// 輔助載入圖片供 Canvas 繪製
+function loadImageObj(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+// 匯出【朋友了解問卷】圖文拼貼長圖
+async function exportFriendImage() {
+  const nameA = document.getElementById('friend-name-a').value.trim() || '填表人';
+  const nameB = document.getElementById('friend-name-b').value.trim() || '好友';
+  const headerTitle = friendMode === 'guess'
+    ? `💌 ${nameA} 眼中的 ${nameB} · 朋友了解檔案`
+    : `🪞 ${nameA} 的本尊自填檔案`;
+
+  // 收集有填寫的代表物卡片
+  const activeMedia = [];
+  for (const slot of FRIEND_DATA.mediaSlots) {
+    const item = friendAnswers.media[slot.id];
+    if (item && (item.text.trim() || item.img)) {
+      const loadedImg = await loadImageObj(item.img);
+      activeMedia.push({ ...slot, text: item.text.trim(), imgObj: loadedImg });
+    }
+  }
+  const imgAObj = await loadImageObj(avatarA);
+  const imgBObj = await loadImageObj(avatarB);
+
+  const scale = 2;
+  const width = 960;
+  const pad = 40;
+
+  // 計算高度
+  const habitRows = Math.ceil(FRIEND_DATA.habits.length / 2);
+  const shortRows = Math.ceil(FRIEND_DATA.shorts.length / 2);
+  const mediaRows = Math.ceil(activeMedia.length / 3);
+
+  let totalH = 190; // 表頭
+  totalH += 45 + habitRows * 78 + 20; // 性格快選
+  totalH += 45 + shortRows * 78 + 20; // 短情景
+  totalH += 45 + FRIEND_DATA.story.length * 64 + 85; // 連續長情景 + 結局
+  if (activeMedia.length > 0) {
+    totalH += 50 + mediaRows * 235 + 20; // 代表物圖文拼貼
+  }
+  totalH += 40;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width * scale;
+  canvas.height = totalH * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // 背景
+  const bgGrad = ctx.createLinearGradient(0, 0, width, totalH);
+  bgGrad.addColorStop(0, '#f0f9ff');
+  bgGrad.addColorStop(0.5, '#f5f3ff');
+  bgGrad.addColorStop(1, '#fdf2f8');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, width, totalH);
+
+  // 頂部雙名卡片
+  roundRect(ctx, pad, 30, width - pad * 2, 120, 24);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.fill();
+  ctx.strokeStyle = '#e0e7ff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 26px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(headerTitle, pad + 26, 82);
+
+  ctx.fillStyle = '#6366f1';
+  ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(friendMode === 'guess' ? '模式：好友視角盲測（快來對照答案！）' : '模式：本尊官方標準答案', pad + 26, 114);
+
+  // 畫圓形頭像
+  if (imgAObj) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(width - pad - 110, 90, 34, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(imgAObj, width - pad - 144, 56, 68, 68);
+    ctx.restore();
+  }
+  if (friendMode === 'guess' && imgBObj) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(width - pad - 50, 90, 34, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(imgBObj, width - pad - 84, 56, 68, 68);
+    ctx.restore();
+  }
+
+  let currY = 175;
+
+  // ① 性格快選
+  ctx.fillStyle = '#4f46e5';
+  ctx.font = 'bold 18px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText('① 性格與日常習慣選擇', pad, currY + 20);
+  currY += 35;
+
+  const halfW = (width - pad * 2 - 16) / 2;
+  FRIEND_DATA.habits.forEach((h, idx) => {
+    const r = Math.floor(idx / 2);
+    const c = idx % 2;
+    const x = pad + c * (halfW + 16);
+    const y = currY + r * 78;
+    const chosen = friendAnswers.habits[idx] !== undefined ? h.opts[friendAnswers.habits[idx]] : '（未選擇）';
+
+    roundRect(ctx, x, y, halfW, 66, 14);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.fill();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 12px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(h.q, x + 14, y + 24);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`✦ ${chosen}`, x + 14, y + 48);
+  });
+  currY += habitRows * 78 + 20;
+
+  // ② 短情景
+  ctx.fillStyle = '#7c3aed';
+  ctx.font = 'bold 18px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText('② 突發短情景反應', pad, currY + 20);
+  currY += 35;
+
+  FRIEND_DATA.shorts.forEach((s, idx) => {
+    const r = Math.floor(idx / 2);
+    const c = idx % 2;
+    const x = pad + c * (halfW + 16);
+    const y = currY + r * 78;
+    const chosen = friendAnswers.shorts[idx] !== undefined ? s.opts[friendAnswers.shorts[idx]] : '（未選擇）';
+
+    roundRect(ctx, x, y, halfW, 66, 14);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.fill();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 12px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(s.q, x + 14, y + 24);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`✦ ${chosen}`, x + 14, y + 48);
+  });
+  currY += shortRows * 78 + 20;
+
+  // ③ 連續長情景
+  ctx.fillStyle = '#db2777';
+  ctx.font = 'bold 18px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText('③ 連續長情景冒險路線（週末遠行）', pad, currY + 20);
+  currY += 35;
+
+  FRIEND_DATA.story.forEach((st, idx) => {
+    const y = currY + idx * 64;
+    const chosen = friendAnswers.story[idx] !== undefined ? st.opts[friendAnswers.story[idx]].label : '（未選擇）';
+    roundRect(ctx, pad, y, width - pad * 2, 54, 14);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fill();
+
+    ctx.fillStyle = '#ec4899';
+    ctx.font = 'bold 13px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(st.step, pad + 16, y + 22);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`→ ${chosen}`, pad + 16, y + 42);
+  });
+  currY += FRIEND_DATA.story.length * 64 + 8;
+
+  // 結局欄
+  roundRect(ctx, pad, currY, width - pad * 2, 56, 16);
+  ctx.fillStyle = '#fce7f3';
+  ctx.fill();
+  ctx.fillStyle = '#be185d';
+  ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(document.getElementById('friend-story-ending').textContent, pad + 16, currY + 33);
+  currY += 76;
+
+  // ④ 代表物圖文拼貼
+  if (activeMedia.length > 0) {
+    ctx.fillStyle = '#0284c7';
+    ctx.font = 'bold 18px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('④ 代表物圖文印象卡', pad, currY + 20);
+    currY += 36;
+
+    const cardW = (width - pad * 2 - 24) / 3;
+    activeMedia.forEach((m, idx) => {
+      const r = Math.floor(idx / 3);
+      const c = idx % 3;
+      const x = pad + c * (cardW + 12);
+      const y = currY + r * 235;
+
+      roundRect(ctx, x, y, cardW, 220, 18);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0284c7';
+      ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(m.title, x + 14, y + 26);
+
+      if (m.imgObj) {
+        ctx.save();
+        roundRect(ctx, x + 14, y + 36, cardW - 28, 132, 12);
+        ctx.clip();
+        // 居中裁切繪製海報
+        const ratio = Math.max((cardW - 28) / m.imgObj.width, 132 / m.imgObj.height);
+        const nw = m.imgObj.width * ratio;
+        const nh = m.imgObj.height * ratio;
+        ctx.drawImage(m.imgObj, x + 14 + (cardW - 28 - nw) / 2, y + 36 + (132 - nh) / 2, nw, nh);
+        ctx.restore();
+      } else {
+        roundRect(ctx, x + 14, y + 36, cardW - 28, 132, 12);
+        ctx.fillStyle = '#f0f9ff';
+        ctx.fill();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 13px "PingFang TC", "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✦ 純文字印象卡 ✦', x + cardW / 2, y + 106);
+        ctx.textAlign = 'left';
+      }
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(m.text || '（圖片印象）', x + 14, y + 196);
+    });
+  }
+
+  showExportModal(canvas.toDataURL('image/png'), `friend_profile_${nameB}.png`);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
