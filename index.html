@@ -3,575 +3,534 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>星霧填表館 & 朋友問卷</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>ARCHIVE // 星霧幻境 · 華麗偏好填表館 & 朋友問卷</title>
   <style>
     :root {
-      --bg: radial-gradient(circle at 15% 10%, #e0f2fe 0%, transparent 45%),
-            radial-gradient(circle at 85% 15%, #fce7f3 0%, transparent 45%),
-            linear-gradient(180deg, #f8fbff 0%, #fff9fc 100%);
-      --card: rgba(255, 255, 255, 0.86);
-      --border: rgba(255, 255, 255, 0.95);
-      --ink: #334155;
+      --ink: #1e1b4b;
       --muted: #64748b;
+      --glass: rgba(255, 255, 255, 0.78);
+      --line: rgba(255, 255, 255, 0.96);
     }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: "PingFang TC", "Hiragino Sans GB", "Microsoft JhengHei", sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--ink);
+      margin: 0; min-height: 100vh; color: var(--ink); overflow-x: hidden;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(165, 243, 252, 0.72), transparent 42%),
+        radial-gradient(circle at 90% 14%, rgba(251, 207, 232, 0.78), transparent 44%),
+        radial-gradient(circle at 75% 85%, rgba(221, 214, 254, 0.72), transparent 48%),
+        linear-gradient(160deg, #f8faff 0%, #fff5fb 52%, #eef6ff 100%);
     }
-    .soft-card {
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1.5px solid var(--border);
-      box-shadow: 0 12px 32px rgba(148, 163, 184, 0.12), inset 0 1px 0 #fff;
-    }
-    /* 固定頂部 6 色果凍列 */
-    #top-palette {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 999;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-    }
-    .jelly {
-      position: relative;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1.5px solid rgba(226, 232, 240, 0.9);
-      border-radius: 16px;
-      padding: 11px 8px;
-      min-height: 56px;
-      display: flex; align-items: center; justify-content: center; text-align: center;
-      cursor: pointer; user-select: none;
-      transition: transform 0.12s ease, box-shadow 0.15s ease;
-      box-shadow: 0 3px 10px rgba(148, 163, 184, 0.08);
-    }
-    .jelly:active { transform: scale(0.95); }
-    .jelly .dot {
-      position: absolute; top: 6px; right: 6px;
-      width: 8px; height: 8px; border-radius: 999px;
-    }
-    .lv-0 { background: #ffe4e6; border-color: #fb7185; box-shadow: 0 6px 14px rgba(251,113,133,0.22); }
-    .lv-0 .dot { background: #f43f5e; }
-    .lv-1 { background: #fef3c7; border-color: #fbbf24; box-shadow: 0 6px 14px rgba(251,191,36,0.22); }
-    .lv-1 .dot { background: #f59e0b; }
-    .lv-2 { background: #d1fae5; border-color: #34d399; box-shadow: 0 6px 14px rgba(52,211,153,0.22); }
-    .lv-2 .dot { background: #10b981; }
-    .lv-3 { background: #e0f2fe; border-color: #38bdf8; box-shadow: 0 6px 14px rgba(56,189,248,0.22); }
-    .lv-3 .dot { background: #0ea5e9; }
-    .lv-4 { background: #f3e8ff; border-color: #c084fc; box-shadow: 0 6px 14px rgba(192,132,252,0.22); }
-    .lv-4 .dot { background: #a855f7; }
-    .lv-5 { background: #e2e8f0; border-color: #64748b; box-shadow: 0 6px 14px rgba(100,116,139,0.2); }
-    .lv-5 .dot { background: #334155; }
+    .hidden { display: none !important; }
 
-    .pill-opt {
-      background: rgba(255,255,255,0.9);
-      border: 1.5px solid #e2e8f0;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
-      color: #475569;
-      cursor: pointer;
-      transition: all 0.14s ease;
+    /* 華麗背景光球 & 蝴蝶星塵特效 */
+    .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb { position: absolute; border-radius: 999px; filter: blur(55px); opacity: 0.55; animation: floatOrb 12s ease-in-out infinite; }
+    .orb.a { width: 340px; height: 340px; top: -80px; left: -60px; background: #bae6fd; }
+    .orb.b { width: 380px; height: 380px; top: 18%; right: -90px; background: #fbcfe8; animation-delay: -4s; }
+    .orb.c { width: 320px; height: 320px; bottom: -80px; left: 25%; background: #ddd6fe; animation-delay: -8s; }
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -24px) scale(1.08); }
     }
-    .pill-opt.active {
-      background: linear-gradient(135deg, #e0f2fe, #fce7f3);
-      border-color: #93c5fd;
-      color: #1e293b;
-      font-weight: 700;
+    .flutter {
+      position: absolute; font-size: 16px; opacity: 0.55;
+      filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.55));
+      animation: drift linear infinite;
     }
+    @keyframes drift {
+      0% { transform: translateY(105vh) rotate(0deg) scale(0.85); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(-12vh) rotate(28deg) scale(1.1); opacity: 0; }
+    }
+
+    .page { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding: 20px 16px 96px; }
+
+    /* 頂部固定 6 色華麗調色盤 */
+    #fixed-palette {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.95);
+      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.12);
+    }
+    .palette-inner { max-width: 1060px; margin: 0 auto; padding: 9px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .legend-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+      background: rgba(255,255,255,0.92); border: 1.5px solid rgba(255,255,255,0.98);
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(148,163,184,0.14), inset 0 1px 0 #fff;
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+    .legend-chip.active { transform: translateY(-2px) scale(1.05); box-shadow: 0 8px 20px rgba(236,72,153,0.28), 0 0 0 2px #a855f7; }
+    .dot-ring { width: 11px; height: 11px; border-radius: 999px; border: 2px solid currentColor; display: inline-block; }
+    .dot-ring.filled { background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+    .btn-pill {
+      border: 1.5px solid #fff; background: rgba(255,255,255,0.92); color: var(--ink);
+      border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(148,163,184,0.12);
+    }
+
+    /* 大廳：左右兩大格＋微縮表單預覽＋底部雙向分流 */
+    .meta-line { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+    .hero-glass {
+      background: var(--glass); backdrop-filter: blur(18px); border: 1.5px solid var(--line);
+      border-radius: 28px; padding: 26px 28px; margin-bottom: 20px;
+      box-shadow: 0 16px 40px rgba(168, 85, 247, 0.1), inset 0 1px 0 #fff;
+    }
+    .shine-title {
+      margin: 0; font-size: clamp(26px, 4.2vw, 38px); font-weight: 900;
+      background: linear-gradient(90deg, #4f46e5, #ec4899, #06b6d4, #8b5cf6);
+      background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine { to { background-position: 220% center; } }
+
+    .lobby-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .lobby-card {
+      position: relative; background: var(--glass); backdrop-filter: blur(18px);
+      border: 1.5px solid var(--line); border-radius: 26px; padding: 20px; text-align: left; cursor: pointer;
+      box-shadow: 0 14px 34px rgba(148,163,184,0.14), inset 0 1px 0 #fff;
+      transition: transform 0.2s ease, box-shadow 0.22s ease;
+    }
+    .lobby-card:hover { transform: translateY(-5px); box-shadow: 0 22px 46px rgba(236,72,153,0.2), inset 0 1px 0 #fff; }
+    .preview-sheet {
+      height: 122px; border-radius: 18px; padding: 10px; margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(224,242,254,0.85), rgba(252,231,243,0.85));
+      border: 1px solid rgba(255,255,255,0.95); display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+    }
+    .pv-cell { border-radius: 7px; border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #fff; }
+
+    .split-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .split-card {
+      background: var(--glass); border: 1.5px solid var(--line); border-radius: 22px;
+      padding: 18px; text-align: center; font-weight: 900; font-size: 15px; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(139,92,246,0.1); transition: transform 0.16s ease;
+    }
+    .split-card:hover { transform: translateY(-3px); }
+
+    /* 檔案報表頭 */
+    .report-glass {
+      background: var(--glass); backdrop-filter: blur(18px); border: 1.5px solid var(--line);
+      border-radius: 26px; padding: 20px; display: grid; grid-template-columns: 270px 1fr; gap: 20px;
+      box-shadow: 0 14px 34px rgba(148,163,184,0.12); margin-bottom: 18px;
+    }
+    @media (max-width: 760px) { .report-glass { grid-template-columns: 1fr; } }
+    .radar-box { background: rgba(255,255,255,0.75); border-radius: 20px; padding: 10px; display: grid; place-items: center; }
+    .stats-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 14px; }
+    @media (max-width: 640px) { .stats-6 { grid-template-columns: repeat(3, 1fr); } }
+    .stat-pill { border-radius: 15px; padding: 10px 6px; text-align: center; border: 1px solid rgba(255,255,255,0.9); }
+
+    /* 分類與 5 欄雙行果凍卡 */
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(148,163,184,0.3); }
+    .sec-title { font-size: 16px; font-weight: 900; }
+    .grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    @media (min-width: 640px) { .grid-5 { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (min-width: 920px) { .grid-5 { grid-template-columns: repeat(5, minmax(0,1fr)); } }
+
+    .card-5 {
+      position: relative; background: rgba(255,255,255,0.9); backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255,255,255,0.96); border-radius: 16px; padding: 11px 26px 11px 12px;
+      cursor: pointer; user-select: none; box-shadow: 0 6px 16px rgba(148,163,184,0.1), inset 0 1px 0 #fff;
+      transition: transform 0.12s ease, box-shadow 0.16s ease;
+    }
+    .card-5::after {
+      content: ""; position: absolute; top: 3px; left: 16%; right: 16%; height: 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.72); pointer-events: none;
+    }
+    .card-5:active { transform: scale(0.94); }
+    .card-n { font-size: 13px; font-weight: 900; color: #0f172a; line-height: 1.25; }
+    .card-s { font-size: 10.5px; color: #64748b; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-dot { position: absolute; top: 10px; right: 10px; width: 11px; height: 11px; border-radius: 999px; border: 2px solid #cbd5e1; }
+
+    /* 朋友問卷 */
+    .f-glass { background: var(--glass); backdrop-filter: blur(16px); border: 1.5px solid var(--line); border-radius: 24px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 12px 28px rgba(148,163,184,0.1); }
+    .opt-pill { border: 1.5px solid rgba(255,255,255,0.95); background: rgba(255,255,255,0.88); border-radius: 999px; padding: 7px 14px; font-size: 12.5px; cursor: pointer; margin: 4px 4px 0 0; transition: all 0.14s ease; }
+    .opt-pill.on { background: linear-gradient(90deg, #e0f2fe, #fce7f3); border-color: #8b5cf6; color: #1e1b4b; font-weight: 800; box-shadow: 0 4px 12px rgba(139,92,246,0.2); }
+    .poster-box { height: 132px; border-radius: 16px; background: linear-gradient(135deg, #eff6ff, #fdf2f8); border: 1.5px dashed #c4b5fd; display: grid; place-items: center; overflow: hidden; cursor: pointer; margin: 8px 0; }
+    .poster-box img { width: 100%; height: 100%; object-fit: cover; }
+    input[type="text"] { border: 1.5px solid rgba(203,213,225,0.85); background: rgba(255,255,255,0.95); border-radius: 999px; padding: 8px 14px; font-size: 13px; outline: none; }
+
+    .cta-glow {
+      border: 0; border-radius: 999px; padding: 13px 28px; font-size: 14px; font-weight: 900; color: #fff; cursor: pointer;
+      background: linear-gradient(90deg, #4f46e5, #ec4899, #8b5cf6);
+      box-shadow: 0 12px 28px rgba(236,72,153,0.32); transition: transform 0.15s ease;
+    }
+    .cta-glow:hover { transform: translateY(-2px); }
+
+    #modal { position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,0.6); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 26px; max-width: 740px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-body { padding: 14px; overflow: auto; background: #f1f5f9; text-align: center; }
+    .modal-body img { max-width: 100%; border-radius: 14px; }
+    .modal-foot { padding: 12px 16px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #e2e8f0; }
   </style>
 </head>
 <body>
 
-  <!-- 填表頁專用固定 6 色列 -->
-  <div id="top-palette" class="hidden">
-    <div class="max-w-5xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div id="swatch-row" class="flex items-center gap-1.5 flex-wrap"></div>
-      <div class="flex items-center gap-2">
-        <button onclick="goLobby()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">← 大廳</button>
-        <span id="count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-600">0 項</span>
+  <!-- 華麗浮動光球 & 蝴蝶特效 -->
+  <div class="fx-layer" id="fx-layer">
+    <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+  </div>
+
+  <!-- 固定頂部 6 色調色盤 -->
+  <div id="fixed-palette" class="hidden">
+    <div class="palette-inner">
+      <div id="legend-row" class="legend-row"></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn-pill" onclick="goLobby()">← 大廳</button>
+        <span id="filled-pill" class="btn-pill">已填 0 項</span>
       </div>
     </div>
   </div>
 
-  <main id="app" class="max-w-5xl mx-auto px-4 py-8">
+  <main class="page">
+    <div class="meta-line">
+      <span>ARCHIVE // XP-2026-8064</span>
+      <span>DATE // 2026.12.25</span>
+    </div>
 
-    <!-- 1. 首頁大廳：只分兩邊 -->
-    <section id="view-lobby" class="min-h-[78vh] flex flex-col justify-center">
-      <div class="text-center mb-8">
-        <p class="text-xs tracking-widest text-sky-400 font-semibold mb-2">DREAMY ARCHIVE</p>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-700">想玩邊一樣？</h1>
-        <p class="text-sm text-slate-400 mt-2">揀一邊入去就可以，唔會一次過彈晒出嚟</p>
+    <!-- 1. 大廳 -->
+    <section id="view-lobby">
+      <div class="hero-glass">
+        <h1 class="shine-title">星霧幻境 · 華麗偏好館 & 朋友問卷</h1>
+        <p style="margin:6px 0 0;color:var(--muted);font-size:13.5px;">掣簡單、畫面華麗拉滿：先揀填表館或朋友問卷，入去直接填色／拼貼出圖。</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-3xl w-full mx-auto">
-        <button onclick="openPicker('tables')" class="soft-card rounded-[28px] p-8 text-left hover:-translate-y-1 transition">
-          <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-500 flex items-center justify-center text-2xl mb-4">🎨</div>
-          <h2 class="text-xl font-extrabold text-slate-700">填表館</h2>
-          <p class="text-sm text-slate-400 mt-1">車文 Play、情侶日常、生氣程度、CP 設定、虐心偏好</p>
+      <div class="lobby-2col">
+        <button class="lobby-card" onclick="openPicker('tables')">
+          <div class="preview-sheet">
+            <div class="pv-cell" style="background:#ffe4e6;"></div><div class="pv-cell" style="background:#fef9c3;"></div><div class="pv-cell" style="background:#dcfce7;"></div><div class="pv-cell" style="background:#e0f2fe;"></div><div class="pv-cell" style="background:#f3e8ff;"></div>
+            <div class="pv-cell" style="background:#e2e8f0;"></div><div class="pv-cell" style="background:#ffe4e6;"></div><div class="pv-cell" style="background:#e0f2fe;"></div><div class="pv-cell" style="background:#dcfce7;"></div><div class="pv-cell" style="background:#fef9c3;"></div>
+          </div>
+          <div style="font-size:20px;font-weight:900;">✦ 偏好填表館（5 大全量表）</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">車文 Play · 情侶日常 · 遇事生氣 · CP 設定 · 虐心偏好</div>
         </button>
 
-        <button onclick="openPicker('friend')" class="soft-card rounded-[28px] p-8 text-left hover:-translate-y-1 transition">
-          <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-500 flex items-center justify-center text-2xl mb-4">💌</div>
-          <h2 class="text-xl font-extrabold text-slate-700">朋友問卷</h2>
-          <p class="text-sm text-slate-400 mt-1">揀填自己定填對方，配歌／劇／動漫／角色海報出圖</p>
+        <button class="lobby-card" onclick="openPicker('friend')">
+          <div class="preview-sheet" style="grid-template-columns:1fr 1fr 1fr;">
+            <div class="pv-cell" style="background:#fff;display:grid;place-items:center;font-weight:900;color:#ec4899;">♪ MV</div>
+            <div class="pv-cell" style="background:#fff;display:grid;place-items:center;font-weight:900;color:#6366f1;">★ POSTER</div>
+            <div class="pv-cell" style="background:#fff;display:grid;place-items:center;font-weight:900;color:#06b6d4;">✦ STORY</div>
+          </div>
+          <div style="font-size:20px;font-weight:900;">💌 朋友了解問卷（22 題＋海報）</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">性格快選 · 短情景 · 5 步連續長情景 · 默契標籤 · 拼貼出圖</div>
         </button>
+      </div>
+
+      <div class="split-row">
+        <button class="split-card" onclick="openFriend('self')">🪞 自己填（本尊版）</button>
+        <button class="split-card" onclick="openFriend('guess')">🔍 填對方（估朋友版）</button>
       </div>
     </section>
 
-    <!-- 2. 二級選擇頁：揀邊張表 或 填自己/填對方 -->
-    <section id="view-picker" class="hidden max-w-3xl mx-auto">
-      <button onclick="goLobby()" class="text-sm text-slate-400 hover:text-slate-600 mb-5 inline-flex items-center gap-1">← 返回大廳</button>
-      <h2 id="picker-title" class="text-2xl font-extrabold text-slate-700 mb-4"></h2>
-      <div id="picker-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    <!-- 2. 二級選擇 -->
+    <section id="view-picker" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <button class="btn-pill" onclick="goLobby()">← 返回大廳</button>
+        <span id="picker-tag" class="btn-pill">選擇</span>
+      </div>
+      <div id="picker-grid" class="lobby-2col"></div>
     </section>
 
-    <!-- 3. 填表頁（只對住一張表） -->
-    <section id="view-table" class="hidden pt-16 space-y-5">
-      <div class="soft-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- 3. 填表頁 -->
+    <section id="view-table" class="hidden" style="padding-top:56px;">
+      <div class="hero-glass" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
         <div>
-          <h2 id="table-title" class="text-xl font-extrabold text-slate-700"></h2>
-          <p id="table-sub" class="text-xs text-slate-400 mt-0.5"></p>
+          <h1 id="t-title" class="shine-title"></h1>
+          <p id="t-sub" style="margin:4px 0 0;color:var(--muted);font-size:13px;"></p>
         </div>
-        <input id="table-nick" type="text" placeholder="暱稱（選填）" class="px-4 py-2 rounded-full text-sm bg-white border border-slate-200 focus:outline-none focus:border-sky-300" />
+        <input id="t-nick" type="text" placeholder="填表人（如：匿名鑑賞家）" />
       </div>
 
-      <div id="table-cats" class="space-y-4"></div>
-
-      <div class="soft-card rounded-3xl p-6 flex flex-col md:flex-row items-center gap-6">
-        <canvas id="radar" width="270" height="240"></canvas>
-        <div class="flex-1 space-y-3 text-center md:text-left">
-          <h3 id="report-title" class="text-lg font-extrabold text-slate-700">點選色塊開始填寫</h3>
-          <p id="report-desc" class="text-sm text-slate-500">填完可以直接生成高清長圖。</p>
-          <button onclick="exportTablePNG()" class="px-6 py-3 rounded-full text-sm font-bold text-white bg-gradient-to-r from-sky-400 to-pink-400 shadow-md hover:opacity-95">
-            生成長圖
-          </button>
+      <div class="report-glass">
+        <div class="radar-box"><canvas id="radar" width="245" height="220"></canvas></div>
+        <div>
+          <div style="font-size:12px;color:#ec4899;font-weight:900;">✦ 檔案雷達評語 ✦</div>
+          <h2 id="r-title" style="margin:4px 0 6px;font-size:21px;">尚未開始標記</h2>
+          <p id="r-desc" style="margin:0;font-size:13px;color:#475569;line-height:1.6;">點選上方 6 色圖例，再點下方 5 欄果凍卡即可上色；再次點擊同色可取消。</p>
+          <div id="stats-strip" class="stats-6"></div>
+          <div style="margin-top:16px;">
+            <button class="cta-glow" onclick="exportTablePNG()">✨ 生成高清檔案長圖（自動摺疊空白專區）</button>
+          </div>
         </div>
       </div>
+
+      <div id="t-sections"></div>
     </section>
 
-    <!-- 4. 朋友問卷頁（輕量小卡、唔似功課） -->
-    <section id="view-friend" class="hidden space-y-5 max-w-3xl mx-auto">
-      <div class="flex items-center justify-between">
-        <button onclick="goLobby()" class="text-sm text-slate-400 hover:text-slate-600">← 返回大廳</button>
-        <span id="friend-mode-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-pink-100 text-pink-600"></span>
+    <!-- 4. 朋友問卷頁 -->
+    <section id="view-friend" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <button class="btn-pill" onclick="goLobby()">← 返回大廳</button>
+        <span id="f-mode-label" class="btn-pill" style="color:#db2777;"></span>
       </div>
 
-      <div class="soft-card rounded-3xl p-5 flex flex-wrap items-center gap-4">
-        <label class="w-14 h-14 rounded-full bg-sky-100 flex items-center justify-center overflow-hidden cursor-pointer shrink-0">
-          <img id="av-a" class="hidden w-full h-full object-cover" />
-          <span id="av-a-txt" class="text-xs text-sky-600 font-bold">頭像</span>
-          <input type="file" accept="image/*" class="hidden" onchange="pickImg(event, v => { state.avA=v; setAv('av-a','av-a-txt',v); })" />
-        </label>
-        <input id="name-a" type="text" placeholder="你嘅名" class="flex-1 min-w-[140px] px-4 py-2 rounded-full text-sm bg-white border border-slate-200" />
-        <span id="vs-wrap" class="flex items-center gap-3 w-full sm:w-auto">
-          <input id="name-b" type="text" placeholder="朋友嘅名" class="flex-1 min-w-[140px] px-4 py-2 rounded-full text-sm bg-white border border-slate-200" />
-          <label class="w-14 h-14 rounded-full bg-pink-100 flex items-center justify-center overflow-hidden cursor-pointer shrink-0">
-            <img id="av-b" class="hidden w-full h-full object-cover" />
-            <span id="av-b-txt" class="text-xs text-pink-600 font-bold">頭像</span>
-            <input type="file" accept="image/*" class="hidden" onchange="pickImg(event, v => { state.avB=v; setAv('av-b','av-b-txt',v); })" />
-          </label>
-        </span>
+      <div class="f-glass" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+        <input id="f-a" type="text" placeholder="你嘅名" style="flex:1;min-width:150px;" />
+        <input id="f-b" type="text" placeholder="朋友嘅名" style="flex:1;min-width:150px;" />
       </div>
 
-      <div id="friend-blocks" class="space-y-4"></div>
+      <div id="f-blocks"></div>
 
-      <div class="soft-card rounded-3xl p-5">
-        <h3 class="text-sm font-extrabold text-slate-600 mb-3">代表物拼貼（可打字＋可傳海報）</h3>
-        <div id="media-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+      <div class="f-glass">
+        <div style="font-weight:900;margin-bottom:8px;">代表物海報拼貼（可打字＋可傳圖，留空自動收起）</div>
+        <div id="f-media" class="lobby-2col" style="grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin:0;"></div>
       </div>
 
-      <div class="text-center pt-2">
-        <button onclick="exportFriendPNG()" class="px-8 py-3.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-sky-400 to-pink-400 shadow-md">
-          生成問卷長圖
-        </button>
+      <div style="text-align:center;margin-top:18px;">
+        <button class="cta-glow" onclick="exportFriendPNG()">🖼️ 生成朋友問卷圖文長圖</button>
       </div>
     </section>
   </main>
 
-  <!-- 匯出預覽 -->
-  <div id="modal" class="fixed inset-0 z-[2000] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3 border-b flex items-center justify-between text-sm font-bold text-slate-700">
-        <span>長按或下載圖片</span>
-        <button onclick="document.getElementById('modal').classList.add('hidden')">✕</button>
-      </div>
-      <div class="p-4 overflow-y-auto bg-slate-50 flex justify-center">
-        <img id="modal-img" class="max-w-full rounded-2xl" />
-      </div>
-      <div class="px-5 py-3 border-t flex justify-end gap-2">
-        <a id="modal-dl" download="card.png" class="px-4 py-2 rounded-full text-xs font-bold bg-sky-500 text-white">下載 PNG</a>
+  <div id="modal" class="hidden">
+    <div class="modal-box">
+      <div class="modal-body"><img id="modal-img" alt="預覽" /></div>
+      <div class="modal-foot">
+        <a id="modal-dl" download="archive.png" class="cta-glow" style="text-decoration:none;padding:9px 18px;font-size:13px;">下載 PNG</a>
+        <button class="btn-pill" onclick="document.getElementById('modal').classList.add('hidden')">關閉</button>
       </div>
     </div>
   </div>
 
 <script>
-const PAL = {
+// 華麗飄浮蝴蝶/星塵
+(() => {
+  const layer = document.getElementById('fx-layer');
+  const glyphs = ['🦋','✦','✧','🫧','♡'];
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('span');
+    el.className = 'flutter';
+    el.textContent = glyphs[i % glyphs.length];
+    el.style.left = (Math.random() * 96) + '%';
+    el.style.animationDuration = (10 + Math.random() * 10) + 's';
+    el.style.animationDelay = (-Math.random() * 12) + 's';
+    layer.appendChild(el);
+  }
+})();
+
+const PALETTES = {
   std: [
-    { label:'狂熱', dot:'#f43f5e', bg:'#ffe4e6', bd:'#fb7185', score:5 },
-    { label:'喜歡', dot:'#f59e0b', bg:'#fef3c7', bd:'#fbbf24', score:4 },
-    { label:'接受', dot:'#10b981', bg:'#d1fae5', bd:'#34d399', score:3 },
-    { label:'無感', dot:'#0ea5e9', bg:'#e0f2fe', bd:'#38bdf8', score:2 },
-    { label:'避雷', dot:'#a855f7', bg:'#f3e8ff', bd:'#c084fc', score:1 },
-    { label:'天雷', dot:'#334155', bg:'#e2e8f0', bd:'#64748b', score:0 }
+    { label:'狂熱', color:'#e11d48', bg:'#ffe4e6', bd:'#fb7185', score:5 },
+    { label:'喜歡', color:'#d97706', bg:'#fef9c3', bd:'#f59e0b', score:4 },
+    { label:'接受', color:'#059669', bg:'#dcfce7', bd:'#10b981', score:3 },
+    { label:'無感', color:'#0284c7', bg:'#e0f2fe', bd:'#0ea5e9', score:2 },
+    { label:'避雷', color:'#7e22ce', bg:'#f3e8ff', bd:'#a855f7', score:1 },
+    { label:'天雷', color:'#334155', bg:'#e2e8f0', bd:'#475569', score:0 }
   ],
   anger: [
-    { label:'唔嬲', dot:'#94a3b8', bg:'#f1f5f9', bd:'#cbd5e1', score:0 },
-    { label:'少少', dot:'#f59e0b', bg:'#fef3c7', bd:'#fbbf24', score:1 },
-    { label:'黑面', dot:'#f97316', bg:'#ffedd5', bd:'#fb923c', score:2 },
-    { label:'幾嬲', dot:'#ef4444', bg:'#fee2e2', bd:'#f87171', score:3 },
-    { label:'火滾', dot:'#a855f7', bg:'#f3e8ff', bd:'#c084fc', score:4 },
-    { label:'絕交', dot:'#334155', bg:'#e2e8f0', bd:'#64748b', score:5 }
+    { label:'唔嬲', color:'#64748b', bg:'#f1f5f9', bd:'#94a3b8', score:0 },
+    { label:'少少', color:'#d97706', bg:'#fef9c3', bd:'#f59e0b', score:1 },
+    { label:'黑面', color:'#ea580c', bg:'#ffedd5', bd:'#f97316', score:2 },
+    { label:'幾嬲', color:'#dc2626', bg:'#fee2e2', bd:'#ef4444', score:3 },
+    { label:'火滾', color:'#7e22ce', bg:'#f3e8ff', bd:'#a855f7', score:4 },
+    { label:'絕交', color:'#1e293b', bg:'#e2e8f0', bd:'#334155', score:5 }
   ]
 };
+const mk = (arr) => arr.map(([n,s]) => ({ n, s }));
 
 const TABLES = {
   smut: {
-    name:'車文 Play 表', sub:'115 通用＋GL／BL 專區', pal:'std', axes:['溫存','感官','掌控','場景','體力'],
+    name:'車文 Play 偏好表', sub:'保留完整 5 區與 GL／BL 專區，空白專區匯出自動摺疊', pal:'std',
+    axes:['純愛溫存','感官刺激','掌控張力','場景獵奇','體力強度'],
     cats:[
-      { name:'溫存前戲', ax:0, items:['法式深吻','耳垂輕咬','鎖骨留痕','十指緊扣','額頭相抵','背後環抱','輕撫脊椎','親吻眼瞼','低語誘哄','賴床親吻'] },
-      { name:'深入互動', ax:4, items:['口交','深喉','69式','傳教士','後入','女上位','坐姿抱入','側臥交纏','站立抬腿','鏡前直視'] },
-      { name:'掌控張力', ax:2, items:['扣腕壓頭','矇眼','絲帶綁手','項圈','輕拍臀部','言語調教','壁咚壓制','寸止忍耐','強制對視','反客為主'] },
-      { name:'道具服裝', ax:1, items:['襯衫半敞','黑絲','蕾絲','西裝不脫','眼鏡','跳蛋','遙控道具','潤滑按摩','冰塊','蠟油'] },
-      { name:'🌸 GL 專區', ax:0, fold:true, items:['磨豆腐','Strap-on','雙人指交','長髮垂落','唇膏印','互攻','胸貼胸','腿間交纏','細膩深吻','吹髮調情'] },
-      { name:'🌊 BL 專區', ax:2, fold:true, items:['前列腺按壓','手指擴張','道具預熱','體型差包裹','扯鬆領帶','喉結親吻','腹肌緊繃','跨坐主動','浴室後入','年下反攻'] }
+      { title:'一、感官與控制', ax:1, items:mk([['事前溫存','前戲鋪墊'],['Edging','邊緣控制'],['矇眼','剝奪視覺'],['綁縛','繩藝束縛'],['Dirty Talk','粗口低語'],['事後溫存','Aftercare'],['高潮控制','Orgasm Control'],['項圈','牽引繩'],['手銬','腕部固定'],['鏡子 Play','直視鏡中'],['聲音忍耐','指嘴壓抑'],['溫柔慢磨','緩慢深入'],['語言引導','指令服從'],['倒數計時','限時忍耐'],['搔癢挑逗','敏感試探'],['呼吸同步','心跳貼近'],['冰火觸感','溫差刺激'],['羽毛/絲綢','極致輕柔'],['感官過載','持續刺激'],['眼神鎖定','對視不閃'],['耳機隔音','只聽彼此'],['蠟燭滴落','低溫熱感'],['口球/咬物','無法說話']]) },
+      { title:'二、親密接觸與愛撫', ax:0, items:mk([['咬痕','烙印標記'],['眼淚哭腔','淚失禁'],['指交','手部愛撫'],['口交','唇舌馭悅'],['乳頭 Play','胸部控制'],['穿戴式道具','Strap-on'],['玩具','道具輔助'],['遙控震動','無線調情'],['頸側吻痕','細密鎖骨'],['腿間磨蹭','大腿內側'],['體溫磨蹭','Grinding'],['敏感點開發','反覆按壓'],['髮絲纏繞','輕拉後頸'],['十指緊扣','掌心緊貼'],['耳廓輕咬','貼耳喘息'],['腰窩/脊椎','沿背滑動'],['緊密相擁','零距離'],['吮吸留印','鎖骨草莓'],['潤滑水聲','滑溜觸感'],['互相愛撫','同步探索']]) },
+      { title:'三、力度與張力玩法', ax:2, items:mk([['掐脖','微窒息'],['微 S/M','輕度痛感'],['Spanking','掌心拍打'],['體重壓制','力量懸殊'],['體位差','抱起懸空'],['快感失神','短暫宕機'],['過度潮吹','失禁失控'],['多發','徹夜體力'],['單手壓制','扣緊雙腕'],['強勢主導','不容抗拒'],['互為攻守','Switch'],['節奏突變','忽快忽慢'],['失控腿抖','腿軟無力'],['背上抓痕','指甲留痕'],['枕頭悶臉','深陷床褥'],['跪姿臣服','姿態張力'],['言語羞辱','精神支配'],['體力透支','做到睡著'],['連續高潮','不給喘息'],['溫柔哄騙','軟硬兼施'],['壁咚抵牆','無處可退'],['顏射/覆面','佔有標記'],['不准閉眼','清醒承受']]) },
+      { title:'四、場景與空間氛圍', ax:3, items:mk([['車震','狹小密閉'],['浴室','花灑水汽'],['戶外','半公開'],['清晨醒來','晨間親密'],['落地窗前','城市夜景'],['沙發/客廳','居家失控'],['廚房流理台','日常空間'],['書桌/辦公桌','專注被打斷'],['飯店落地鏡','異地綻放'],['溫泉/泳池','水波熱氣'],['試衣間','狹窄緊貼'],['樓梯間','視線死角'],['露營帳篷','自然夜色'],['雨夜室內','窗外雨聲'],['昏暗燭光','曖昧氛圍'],['隔牆有耳','屏息忍耐'],['陽台夜風','微涼纏綿'],['沙灘夜色','海浪拍岸'],['電影院後排','銀幕微光'],['病床/保健室','白色張力'],['電梯密閉','關門瞬間'],['圖書館角落','安靜克制'],['桌底隱藏','視線盲區']]) },
+      { title:'五、語言、服裝與特殊設定', ax:4, items:mk([['制服','角色扮演'],['藥物催情','發情本能'],['信息素','標記依賴'],['體液交換','親密留痕'],['錄像拍照','記錄留念'],['鏡頭感','直視鏡頭'],['衣衫半解','凌亂感'],['睡眠姦','半夢半醒'],['絲襪/吊帶','視覺張力'],['襯衫領帶','扯鬆束縛'],['濕身透視','薄衫貼膚'],['微醺醉酒','意識坦誠'],['賽後/運動','滾燙體溫'],['禮物絲帶','緞帶包裝'],['觸手/外人','奇異質感'],['催眠/暗示','意識鬆動'],['變聲/電話','隔空刺激'],['奶油/紅酒','舌尖舔舐'],['鏡面反光','自拍視角'],['完事相擁','安心入睡'],['眼鏡不摘','鏡片起霧'],['多人/3P','多重視線'],['精神共感','同步傳導']]) },
+      { title:'🌸 GL 百合專區', ax:0, fold:true, items:mk([['磨豆腐/磨鏡','雙腿交疊'],['雙指/多指','指節開發'],['胸貼胸磨蹭','柔軟貼合'],['口紅印記','蹭滿鎖骨'],['撕破絲襪','指尖勾開'],['互攻切換','輪流主導'],['長髮垂落','掃過胸口'],['指尖修剪','事前細心'],['雙頭/共振','雙人道具'],['腿環吊襪','大膽勒痕'],['唇瓣吻紅','反覆吮咬'],['耳鬢廝磨','埋進髮香'],['膝蓋頂腿','隔布摩擦'],['枕頭墊腰','貼心調整'],['腳踝扣緊','雙腿不離'],['蕾絲內衣','滑落半遮'],['雙人共浴','泡沫撫過'],['貼臉對視','鼻尖相抵'],['手指沾唇','水光抹唇'],['貼身慢語','腰肢緊貼']]) },
+      { title:'🌊 BL 耽美專區', ax:2, fold:true, items:mk([['前列腺按壓','精準刺激'],['手指擴張','漸進預熱'],['道具擴張','事前準備'],['體型差包裹','背後抱緊'],['扯鬆領帶','綁住手腕'],['袖箍未除','直接開做'],['喉結親吻','滾動舔舐'],['腹肌緊繃','汗水滑落'],['跨坐主動','腰間控制'],['雙龍/多具','高強度'],['強制按腰','深頂不退'],['低沉喘息','貼耳嗓音'],['相互手淫','同步釋放'],['浴室後入','瓷磚牆壁'],['西裝半褪','凌亂感'],['咬住肩膀','忍耐低吼'],['溫水清理','事後細心'],['年下反攻','逆推壓制'],['背肌抓痕','紅痕留印'],['貼背相擁','清晨醒來']]) }
     ]
   },
   daily: {
-    name:'情侶日常情節', sub:'具體相處畫面喜愛度', pal:'std', axes:['居家','默契','浪漫','照顧','玩鬧'],
+    name:'情侶日常情節表', sub:'具體生活相處畫面喜愛度（零短答題）', pal:'std',
+    axes:['居家黏膩','飲食煙火','逛街約會','玩鬧互動','貼心照顧'],
     cats:[
-      { name:'屋企相處', ax:0, items:['食完飯睇電視','夜晚睇書腳貼腳','一齊沖涼','攬住公仔瞓','幫吹頭髮','星期日賴床','幫冚被','塞手入衫袋','共用耳機','敷面膜'] },
-      { name:'食嘢煙火', ax:1, items:['行超市推車','一齊煮消夜','分外賣甜品','夾走蔥芫荽','互相餵食','煎蛋多士','共用飲管','排隊傾計','打邊爐搶肥牛','飲茶'] },
-      { name:'出街約會', ax:2, items:['共撐一把遮','拖手過馬路','幫拎重嘢','影四格貼紙','睇水母','海濱散步','摩天輪','影生活照','逛書店','睇午夜場'] },
-      { name:'玩鬧貼心', ax:4, items:['戳面珠','發醜照','偷着外套','背後熊抱','改花名','讓賽挑釁','撒嬌賴皮','記住過敏','行外側','報平安'] }
+      { title:'一、居家與睡前', ax:0, items:mk([['食完飯睇電視','梳化攤平'],['夜晚睇書腳貼腳','安靜陪伴'],['一齊沖涼','幫洗頭'],['攬住公仔瞓','抱緊入睡'],['幫吹頭髮','暖風輕撥'],['星期日賴床','唔願郁'],['幫冚被','防踢被'],['塞手入衫袋','暖手'],['共用耳機','同一首歌'],['敷面膜','互拍醜照']]) },
+      { title:'二、飲食與下廚', ax:1, items:mk([['行超市推車','揀餸'],['一齊煮消夜','公仔麵'],['分外賣甜品','雙匙羹'],['夾走蔥芫荽','挑食救星'],['互相餵食','甜蜜'],['煎蛋多士','早餐'],['共用飲管','同杯飲品'],['排隊傾計','唔悶'],['打邊爐搶肥牛','冬天'],['飲茶','一盅兩件']]) },
+      { title:'三、逛街與約會', ax:2, items:mk([['共撐一把遮','膊頭微濕'],['拖手過馬路','自然'],['幫拎重嘢','護花'],['影四格貼紙','鬼臉'],['睇水母','光影'],['海濱散步','吹風'],['摩天輪','黃昏'],['影生活照','百張'],['逛書店','互揀書'],['睇午夜場','包場感']]) },
+      { title:'四、玩鬧與照顧', ax:3, items:mk([['戳面珠','無端端'],['發醜照','洗版'],['偷着外套','寬大感'],['背後熊抱','嚇一跳'],['改花名','專屬'],['讓賽挑釁','打機'],['撒嬌賴皮','鬥嘴'],['記住過敏','細心'],['行外側','保護'],['報平安','隨時']]) }
     ]
   },
   anger: {
-    name:'遇事生氣程度', sub:'直接按嬲嘅程度填色', pal:'anger', axes:['守時','邊界','尊重','金錢','溝通'],
+    name:'遇事生氣程度表', sub:'直接寫事件＋按生氣程度填色', pal:'anger',
+    axes:['時間失信','感情邊界','尊重禮貌','金錢物品','社交溝通'],
     cats:[
-      { name:'守時失信', ax:0, items:['遲到半個鐘','臨急放飛機','遲到唔道歉','唔認數','呃喺車度','改餐廳','甩底','全程撳機','唔記得紀念日','白走一趟'] },
-      { name:'感情邊界', ax:1, items:['撬牆腳','搵前度','偷睇手機','夜出唔報備','貶低伴侶','扮單身','冷暴力','動輒分手','雙重標準','翻舊帳'] },
-      { name:'尊重態度', ax:2, items:['當眾落面','發醜照','敷衍笑','命令語氣','講是非','踩痛處','唔認錯','陰陽怪氣','潑冷水','拆秘密'] },
-      { name:'金錢溝通', ax:3, items:['借錢唔還','整爛唔講','扮唔記得轉數','棄單','已讀唔回','劇透','群組無視','見色忘友','截圖外傳','狂催覆'] }
+      { title:'一、時間與失信', ax:0, items:mk([['遲到半個鐘','無故'],['臨急放飛機','出門前'],['遲到唔道歉','理直氣壯'],['唔認數','轉頭改口'],['呃喺車度','未出門'],['改餐廳','到場先講'],['甩底','答應咗'],['全程撳機','約會'],['唔記得紀念日','零提示'],['白走一趟','行程改']]) },
+      { title:'二、感情與邊界', ax:1, items:mk([['俾人搶另一半','明知故犯'],['搵前度','曖昧聯絡'],['偷睇手機','查崗'],['夜出唔報備','失聯'],['貶低伴侶','人前'],['扮單身','社交平台'],['冷暴力','唔覆機'],['動輒分手','威脅'],['雙重標準','寬以待己'],['翻舊帳','三年後']]) },
+      { title:'三、尊重與金錢', ax:2, items:mk([['當眾落面','下唔到台'],['發醜照','未同意'],['借錢唔還','曬旅行'],['整爛唔講','扮冇事'],['已讀唔回','發 Story'],['劇透','大結局'],['群組無視','跳過'],['見色忘友','蒸發'],['截圖外傳','私訊'],['狂催覆','明知忙']]) }
     ]
   },
   cp: {
-    name:'CP 設定偏好', sub:'關係反差與張力', pal:'std', axes:['拉扯','反差','甜寵','相殺','青梅'],
+    name:'CP 設定與關係表', sub:'身份反差與張力偏好', pal:'std',
+    axes:['宿命拉扯','身份反差','甜寵守護','相愛相殺','青梅日常'],
     cats:[
-      { name:'經典關係', ax:1, items:['青梅竹馬','死對頭','先婚後愛','破鏡重圓','雙向暗戀','上下級','師徒','保鏢','醫生病人','合租室友'] },
-      { name:'氣質反差', ax:1, items:['身高差','年下×年上','高冷×陽光','腹黑×小白兔','清冷×忠犬','強強聯手','病弱×溫柔','傲嬌×耐心','眼鏡×釣系','毒舌×護短'] },
-      { name:'名場面', ax:0, items:['桌底拖手','酒後吐真言','吃醋死撐','幫包紮','同床共枕','傘傾一邊','擋在身前','失憶心動','護短宣示','誤會解開'] }
+      { title:'一、經典關係', ax:1, items:mk([['青梅竹馬','兩小無猜'],['死對頭','互懟'],['先婚後愛','契約'],['破鏡重圓','久別'],['雙向暗戀','試探'],['上下級','辦公室'],['師徒','禁忌'],['保鏢','貼身'],['醫生病人','救贖'],['合租室友','日久']]) },
+      { title:'二、氣質反差', ax:2, items:mk([['身高差','最萌'],['年下×年上','姐姐/哥哥'],['高冷×陽光','救贖'],['腹黑×小白兔','反差'],['清冷×忠犬','守護'],['強強聯手','勢均'],['病弱×溫柔','照顧'],['傲嬌×耐心','嘴硬'],['眼鏡×釣系','禁慾'],['毒舌×護短','偏愛']]) },
+      { title:'三、張力名場面', ax:0, items:mk([['桌底拖手','偷牽'],['酒後吐真言','微醺'],['吃醋死撐','嘴硬'],['幫包紮','對視'],['同床共枕','三八線'],['傘傾一邊','淋濕'],['擋在身前','守護'],['失憶心動','本能'],['護短宣示','霸氣'],['誤會解開','相擁']]) }
     ]
   },
   angst: {
-    name:'虐心類型偏好', sub:'刀子與玻璃渣口味', pal:'std', axes:['誤會','生死','背負','暗戀','回甘'],
+    name:'虐心類型偏好表', sub:'玻璃渣與刀子承受度', pal:'std',
+    axes:['誤會遺憾','生死離別','身份背負','暗戀求不得','虐後回甘'],
     cats:[
-      { name:'誤會錯過', ax:0, items:['講狠話趕走','錯過最後一面','苦肉計','未寄出嘅信','失憶','擦肩而過','遲來道歉','物是人非','替身誤會','現實拆散'] },
-      { name:'暗戀求不得', ax:3, items:['長年單戀','幫籌備婚禮','單向付出','做軍師','笑住祝福','偷望','珍藏小物','夢醒成空','克制距離','悄然退場'] },
-      { name:'虐後回甘', ax:4, items:['追妻火葬場','真相大白','HE 大結局','破鏡重圓','治癒傷痛','雙向奔赴','彩蛋日常','討回公道','歸隱平淡','再愛一次'] }
+      { title:'一、誤會與暗戀', ax:0, items:mk([['講狠話趕走','保護'],['錯過最後一面','遺憾'],['未寄出嘅信','多年'],['失憶','忘記'],['長年單戀','陪伴'],['笑住祝福','克制'],['珍藏小物','深情'],['夢醒成空','幻想'],['克制距離','禮貌'],['悄然退場','成全']]) },
+      { title:'二、離別與回甘', ax:1, items:mk([['絕症隱瞞','笑住'],['擋致命一擊','犧牲'],['BE 悲劇','意難平'],['追妻火葬場','悔恨'],['真相大白','釋懷'],['HE 大結局','圓滿'],['破鏡重圓','更甜'],['治癒傷痛','陪伴'],['雙向奔赴','救贖'],['彩蛋日常','回甘']]) }
     ]
   }
 };
 
-const FRIEND_Q = {
-  habits: [
-    { q:'時間觀念', opts:['早到','準時','遲少少','成日遲'] },
-    { q:'覆機節奏', opts:['秒回','間中覆','意念覆','只發圖'] },
-    { q:'食飯習慣', opts:['影相先','即刻食','幫分嘢','跟住人'] },
-    { q:'冇電表現', opts:['變靜','早走','照笑','講明冇電'] }
+const FRIEND = {
+  habits:[
+    {q:'1. 時間觀念',opts:['早到等埋人','準時踩點','慣性遲少少','出門前先話遲']},
+    {q:'2. 覆機節奏',opts:['秒回狂魔','得閒逐條覆','意念回覆','只發圖/語音']},
+    {q:'3. 食飯習慣',opts:['相機食先','即刻起筷','幫分餐具','跟住人']},
+    {q:'4. 冇電表現',opts:['突然變靜','早走充電','表面照笑','講明冇電']},
+    {q:'5. 消費風格',opts:['睇盡評價','衝動秒買','湊免運','極度理智']},
+    {q:'6. 群組定位',opts:['搞氣氛','潛水觀察','約局搞手','理性分析']},
+    {q:'7. 行街步速',opts:['買完即走','周圍慢慢睇','衝入小店','搵 Cafe 坐']},
+    {q:'8. 煩心反應',opts:['即刻搵人呻','匿埋消化','食好嘢瞓覺','扮冇事']}
   ],
-  shorts: [
-    { q:'被放飛機', opts:['自己食好嘢','搵人呻','攤喺屋企','記仇'] },
-    { q:'撞見熟人', opts:['熱情打招呼','扮睇電話','微笑閃人','搵擋箭牌'] },
-    { q:'餐廳踩雷', opts:['瘋狂吐槽','默默食完','當買教訓','寫差評'] }
+  shorts:[
+    {q:'9. 臨時被放飛機',opts:['自己食好嘢','搵朋友狂呻','返屋企攤','記仇']},
+    {q:'10. 撞見舊同學',opts:['熱情寒暄','扮睇電話','微笑閃人','搵擋箭牌']},
+    {q:'11. 餐廳踩雷',opts:['瘋狂吐槽','默默食完','當買教訓','寫差評']},
+    {q:'12. 深夜收到「得唔得閒」',opts:['即刻打電話','問清咩事','第朝先覆','陪傾到天光']},
+    {q:'13. 俾人劇透',opts:['即刻掩耳走','嬲到黑面','扮冇聽到','反劇透返']},
+    {q:'14. 影相唔滿意',opts:['重影到滿意','自己 P 圖','直接唔發','笑住算數']}
   ],
-  story: [
-    { s:'1. 出發落雨', opts:['照去','改商場','聽你話'] },
-    { s:'2. 小店休息', opts:['試老字號','搵後備','食住先'] },
-    { s:'3. 影相打卡', opts:['影一百張','坐低傾計','邊行邊飲'] },
-    { s:'4. 走甩尾班車', opts:['笑住買手信','Call 車','買水陪等'] },
-    { s:'5. 散場道別', opts:['約下次補食','即刻傳相','叮囑報平安'] }
+  story:[
+    {q:'15. 連續冒險① 出發落雨',opts:['照去有氣氛','改去商場','聽對方話']},
+    {q:'16. 連續冒險② 小店休息',opts:['試街坊老字號','搵後備餐廳','買小食墊肚']},
+    {q:'17. 連續冒險③ 打卡高光',opts:['影一百張','坐低吹風','探索小巷']},
+    {q:'18. 連續冒險④ 走甩尾班車',opts:['笑住買手信','Call 車走','買水陪等']},
+    {q:'19. 連續冒險⑤ 散場道別',opts:['約下次補食','即刻傳相','叮囑報平安']}
   ],
-  media: [
-    { id:'song', label:'代表歌' },
-    { id:'drama', label:'代表劇／戲' },
-    { id:'anime', label:'代表動漫' },
-    { id:'char', label:'似邊個角色' },
-    { id:'animal', label:'動物塑' },
-    { id:'vibe', label:'諗起嘅畫面' }
+  vibe:[
+    {q:'20. 最似佢嘅天氣',opts:['晴朗微風','毛毛雨','晚霞黃昏','雷雨夜']},
+    {q:'21. 最啱搵佢做咩',opts:['改稿/執嘢','食花生','拆彈傾訴','陪瘋癲']},
+    {q:'22. 一句總結佢',opts:['人間寶藏','神仙拍檔','搞笑擔當','冷面暖男']}
+  ],
+  media:[
+    {id:'song',label:'🎵 代表歌'},{id:'drama',label:'🎬 代表劇/戲'},{id:'anime',label:'✨ 代表動漫'},
+    {id:'char',label:'🧸 似邊個角色'},{id:'animal',label:'🐾 動物塑'},{id:'vibe',label:'💭 諗起嘅畫面'}
   ]
 };
 
-const state = {
-  theme: 'smut',
-  swatch: 0,
-  sel: { smut:{}, daily:{}, anger:{}, cp:{}, angst:{} },
-  fMode: 'guess', // 'guess' | 'self'
-  avA: null, avB: null,
-  fAns: { habits:{}, shorts:{}, story:{}, media:{} }
-};
+const S = { theme:'smut', sw:0, sel:{smut:{},daily:{},anger:{},cp:{},angst:{}}, fMode:'guess', fAns:{habits:{},shorts:{},story:{},vibe:{},media:{}} };
 
-function showView(id) {
-  ['view-lobby','view-picker','view-table','view-friend'].forEach(v => {
-    document.getElementById(v).classList.toggle('hidden', v !== id);
-  });
-  document.getElementById('top-palette').classList.toggle('hidden', id !== 'view-table');
-  window.scrollTo({ top:0, behavior:'smooth' });
+function showView(id){
+  ['view-lobby','view-picker','view-table','view-friend'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id));
+  document.getElementById('fixed-palette').classList.toggle('hidden',id!=='view-table');
+  scrollTo({top:0,behavior:'smooth'});
 }
-function goLobby() { showView('view-lobby'); }
+function goLobby(){ showView('view-lobby'); }
 
-function openPicker(type) {
-  const title = document.getElementById('picker-title');
-  const grid = document.getElementById('picker-grid');
-  if (type === 'tables') {
-    title.textContent = '揀一張填表';
-    grid.innerHTML = Object.entries(TABLES).map(([id, t]) => `
-      <button onclick="openTable('${id}')" class="soft-card rounded-2xl p-5 text-left hover:scale-[1.01] transition">
-        <div class="font-extrabold text-slate-700">${t.name}</div>
-        <div class="text-xs text-slate-400 mt-1">${t.sub}</div>
-      </button>
-    `).join('');
-  } else {
-    title.textContent = '呢份朋友問卷你想點玩？';
-    grid.innerHTML = `
-      <button onclick="openFriend('self')" class="soft-card rounded-2xl p-6 text-left">
-        <div class="text-lg font-extrabold text-sky-600">🪞 填自己</div>
-        <div class="text-xs text-slate-400 mt-1">本尊版，生成後 send 俾朋友對答案</div>
-      </button>
-      <button onclick="openFriend('guess')" class="soft-card rounded-2xl p-6 text-left">
-        <div class="text-lg font-extrabold text-pink-500">🔍 填對方</div>
-        <div class="text-xs text-slate-400 mt-1">估朋友版，寫低你眼中的佢</div>
-      </button>
-    `;
-  }
+function openPicker(type){
+  document.getElementById('picker-tag').textContent = type==='tables'?'選擇偏好表':'選擇問卷模式';
+  document.getElementById('picker-grid').innerHTML = type==='tables'
+    ? Object.entries(TABLES).map(([id,t])=>`<button class="lobby-card" onclick="openTable('${id}')"><div style="font-size:19px;font-weight:900;">${t.name}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">${t.sub}</div></button>`).join('')
+    : `<button class="lobby-card" onclick="openFriend('self')"><div style="font-size:19px;font-weight:900;color:#4f46e5;">🪞 自己填（本尊版）</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">22 題＋海報拼貼，生成後傳俾朋友對答案</div></button><button class="lobby-card" onclick="openFriend('guess')"><div style="font-size:19px;font-weight:900;color:#db2777;">🔍 填對方（估朋友版）</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">寫低你眼中的佢，生成對照長圖</div></button>`;
   showView('view-picker');
 }
 
-function openTable(id) {
-  state.theme = id;
-  state.swatch = 0;
-  const t = TABLES[id];
-  document.getElementById('table-title').textContent = t.name;
-  document.getElementById('table-sub').textContent = t.sub;
-  renderPalette();
-  renderCats();
-  updateReport();
-  showView('view-table');
+function openTable(id){ S.theme=id; S.sw=0; const t=TABLES[id]; document.getElementById('t-title').textContent=t.name; document.getElementById('t-sub').textContent=t.sub; renderLegend(); renderSections(); renderReport(); showView('view-table'); }
+
+function renderLegend(){
+  const pal=PALETTES[TABLES[S.theme].pal];
+  document.getElementById('legend-row').innerHTML=pal.map((p,i)=>`<button class="legend-chip ${S.sw===i?'active':''}" style="color:${p.color};" onclick="S.sw=${i};renderLegend();"><span class="dot-ring ${S.sw===i?'filled':''}"></span>${p.label}</button>`).join('');
 }
 
-function renderPalette() {
-  const pal = PAL[TABLES[state.theme].pal];
-  document.getElementById('swatch-row').innerHTML = pal.map((p, i) => `
-    <button onclick="state.swatch=${i};renderPalette();"
-      class="px-2.5 py-1 rounded-full text-xs font-bold border flex items-center gap-1 ${state.swatch===i?'ring-2 ring-sky-400 bg-white':'bg-white/70 border-slate-200'}"
-      style="color:${p.dot}">
-      <span style="width:8px;height:8px;border-radius:999px;background:${p.dot};display:inline-block"></span>${p.label}
-    </button>
-  `).join('');
+function renderSections(){
+  const t=TABLES[S.theme], pal=PALETTES[t.pal], sel=S.sel[S.theme];
+  document.getElementById('t-sections').innerHTML=t.cats.map((c,ci)=>`
+    <div class="sec-head"><span class="sec-title">${c.title}</span><span style="font-size:12px;color:var(--muted);">${c.items.length} 項</span></div>
+    <div class="grid-5">${c.items.map((it,ii)=>{
+      const k=ci+'-'+ii, lv=sel[k], p=lv!==undefined?pal[lv]:null;
+      return `<div class="card-5" style="${p?`background:${p.bg};border-color:${p.bd};`:''}" onclick="toggleCard('${k}')">
+        <span class="card-dot" style="${p?`border-color:${p.color};background:${p.color};`:''}"></span>
+        <div class="card-n">${it.n}</div><div class="card-s">${it.s}</div>
+      </div>`;
+    }).join('')}</div>`).join('');
 }
 
-function renderCats() {
-  const t = TABLES[state.theme];
-  const sel = state.sel[state.theme];
-  document.getElementById('table-cats').innerHTML = t.cats.map((c, ci) => `
-    <div class="soft-card rounded-3xl p-4 sm:p-5">
-      <div class="text-sm font-extrabold text-slate-600 mb-3">${c.name}</div>
-      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
-        ${c.items.map((it, ii) => {
-          const k = ci+'-'+ii;
-          const lv = sel[k];
-          return `<div onclick="toggleCell('${k}')" class="jelly ${lv!==undefined?'lv-'+lv:''}">
-            <span class="dot"></span><span class="text-xs font-semibold text-slate-700">${it}</span>
-          </div>`;
-        }).join('')}
-      </div>
-    </div>
-  `).join('');
+function toggleCard(k){ const sel=S.sel[S.theme]; sel[k]===S.sw?delete sel[k]:sel[k]=S.sw; renderSections(); renderReport(); }
+
+function calcStats(){
+  const t=TABLES[S.theme], pal=PALETTES[t.pal], sel=S.sel[S.theme];
+  const counts=[0,0,0,0,0,0], sum=[0,0,0,0,0], cnt=[0,0,0,0,0];
+  let total=0;
+  Object.entries(sel).forEach(([k,lv])=>{ counts[lv]++; total++; const c=t.cats[+k.split('-')[0]]; if(c){ sum[c.ax]+=pal[lv].score; cnt[c.ax]++; } });
+  const vals=sum.map((s,i)=>cnt[i]?Math.round(s/(cnt[i]*5)*100):20);
+  let top=0; vals.forEach((v,i)=>{ if(v>vals[top])top=i; });
+  return { total, counts, vals, top:t.axes[top], topVal:vals[top] };
 }
 
-function toggleCell(k) {
-  const sel = state.sel[state.theme];
-  if (sel[k] === state.swatch) delete sel[k];
-  else sel[k] = state.swatch;
-  renderCats();
-  updateReport();
+function renderReport(){
+  const t=TABLES[S.theme], pal=PALETTES[t.pal], st=calcStats();
+  document.getElementById('filled-pill').textContent=`已填 ${st.total} 項`;
+  document.getElementById('r-title').textContent=st.total?`${st.top} 主導型檔案`:'尚未開始標記';
+  document.getElementById('r-desc').textContent=st.total?`目前已標記 ${st.total} 項，五維雷達以「${st.top}」（${st.topVal}%）最為突出。`:'點選上方 6 色圖例，再點下方 5 欄果凍卡即可上色；再次點擊同色可取消。';
+  document.getElementById('stats-strip').innerHTML=pal.map((p,i)=>`<div class="stat-pill" style="background:${p.bg};color:${p.color};"><div style="font-size:11px;font-weight:800;">${p.label}</div><div style="font-size:18px;font-weight:900;">${st.counts[i]}</div></div>`).join('');
+  const cv=document.getElementById('radar'), ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+  const cx=122,cy=114,r=64;
+  for(let l=1;l<=3;l++){ ctx.beginPath(); for(let i=0;i<5;i++){const a=Math.PI*2*i/5-Math.PI/2,x=cx+r*l/3*Math.cos(a),y=cy+r*l/3*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.closePath(); ctx.strokeStyle='rgba(148,163,184,0.35)'; ctx.stroke(); }
+  ctx.font='bold 11.5px sans-serif'; ctx.fillStyle='#334155'; ctx.textAlign='center';
+  t.axes.forEach((lb,i)=>{const a=Math.PI*2*i/5-Math.PI/2; ctx.fillText(lb,cx+(r+28)*Math.cos(a),cy+(r+22)*Math.sin(a)+4);});
+  ctx.beginPath(); st.vals.forEach((v,i)=>{const a=Math.PI*2*i/5-Math.PI/2,rad=r*Math.max(0.15,v/100),x=cx+rad*Math.cos(a),y=cy+rad*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.closePath(); ctx.fillStyle='rgba(236,72,153,0.24)'; ctx.fill(); ctx.strokeStyle='#6366f1'; ctx.lineWidth=2; ctx.stroke();
 }
 
-function calcStats() {
-  const t = TABLES[state.theme];
-  const pal = PAL[t.pal];
-  const sel = state.sel[state.theme];
-  const sum = [0,0,0,0,0], cnt = [0,0,0,0,0];
-  let total = 0;
-  Object.entries(sel).forEach(([k, lv]) => {
-    const c = t.cats[+k.split('-')[0]];
-    if (!c) return;
-    sum[c.ax] += pal[lv].score;
-    cnt[c.ax]++;
-    total++;
-  });
-  const vals = sum.map((s,i) => cnt[i] ? Math.round(s/(cnt[i]*5)*100) : 15);
-  let top = 0;
-  vals.forEach((v,i) => { if (v > vals[top]) top = i; });
-  return { total, vals, topName: t.axes[top] };
+function openFriend(mode){ S.fMode=mode; document.getElementById('f-mode-label').textContent=mode==='self'?'🪞 自己填（22 題）':'🔍 填對方（22 題）'; document.getElementById('f-b').classList.toggle('hidden',mode==='self'); renderFriend(); showView('view-friend'); }
+
+function renderFriend(){
+  const grp=(title,arr,key)=>`<div class="f-glass"><div style="font-weight:900;margin-bottom:8px;">${title}</div>${arr.map((q,qi)=>`<div style="margin-bottom:10px;"><div style="font-size:13px;color:#334155;font-weight:700;">${q.q}</div>${q.opts.map((o,oi)=>`<button class="opt-pill ${S.fAns[key][qi]===oi?'on':''}" onclick="S.fAns.${key}[${qi}]=${oi};renderFriend();">${o}</button>`).join('')}</div>`).join('')}</div>`;
+  document.getElementById('f-blocks').innerHTML=grp('① 性格與日常快選（1–8 題）',FRIEND.habits,'habits')+grp('② 突發短情景（9–14 題）',FRIEND.shorts,'shorts')+grp('③ 連續長情景冒險（15–19 題）',FRIEND.story,'story')+grp('④ 印象與默契標籤（20–22 題）',FRIEND.vibe,'vibe');
+  document.getElementById('f-media').innerHTML=FRIEND.media.map(m=>{const d=S.fAns.media[m.id]||{text:'',img:null};return `<div style="background:rgba(255,255,255,0.88);border-radius:18px;padding:12px;border:1.5px solid #fff;"><div style="font-size:12.5px;font-weight:900;">${m.label}</div><label class="poster-box">${d.img?`<img src="${d.img}"/>`:`<span style="font-size:12px;color:#8b5cf6;font-weight:700;">＋ 上傳海報</span>`}<input type="file" accept="image/*" class="hidden" onchange="pickPoster(event,'${m.id}')"/></label><input type="text" value="${d.text||''}" placeholder="打字..." style="width:100%;" oninput="S.fAns.media['${m.id}']={...(S.fAns.media['${m.id}']||{}),text:this.value}"/></div>`;}).join('');
 }
 
-function updateReport() {
-  const s = calcStats();
-  document.getElementById('count-badge').textContent = s.total + ' 項';
-  document.getElementById('report-title').textContent = s.total ? `${s.topName} 主導（${s.total} 項）` : '點選色塊開始填寫';
-  document.getElementById('report-desc').textContent = s.total ? `你喺「${s.topName}」維度最突出，可以直接生成長圖。` : '填完可以直接生成高清長圖。';
-  drawRadar(document.getElementById('radar'), TABLES[state.theme].axes, s.vals);
-}
+function pickPoster(e,id){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{S.fAns.media[id]={...(S.fAns.media[id]||{}),img:ev.target.result};renderFriend();};r.readAsDataURL(f);}
 
-function drawRadar(cv, labels, vals) {
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0,0,cv.width,cv.height);
-  const cx=cv.width/2, cy=cv.height/2+6, r=72;
-  for (let l=1; l<=3; l++) {
-    ctx.beginPath();
-    for (let i=0;i<5;i++){ const a=Math.PI*2*i/5-Math.PI/2, x=cx+r*l/3*Math.cos(a), y=cy+r*l/3*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-    ctx.closePath(); ctx.strokeStyle='rgba(148,163,184,0.3)'; ctx.stroke();
-  }
-  ctx.font='bold 12px sans-serif'; ctx.fillStyle='#475569'; ctx.textAlign='center';
-  for (let i=0;i<5;i++){ const a=Math.PI*2*i/5-Math.PI/2; ctx.fillText(labels[i], cx+(r+22)*Math.cos(a), cy+(r+18)*Math.sin(a)+4); }
-  ctx.beginPath();
-  vals.forEach((v,i)=>{ const a=Math.PI*2*i/5-Math.PI/2, rad=r*Math.max(0.15,v/100); const x=cx+rad*Math.cos(a), y=cy+rad*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
-  ctx.closePath(); ctx.fillStyle='rgba(125,211,252,0.45)'; ctx.fill(); ctx.strokeStyle='#ec4899'; ctx.lineWidth=2; ctx.stroke();
-}
+function openModal(url,name){document.getElementById('modal-img').src=url;const dl=document.getElementById('modal-dl');dl.href=url;dl.download=name;document.getElementById('modal').classList.remove('hidden');}
 
-function openFriend(mode) {
-  state.fMode = mode;
-  document.getElementById('friend-mode-pill').textContent = mode === 'self' ? '🪞 填自己' : '🔍 填對方';
-  document.getElementById('vs-wrap').classList.toggle('hidden', mode === 'self');
-  renderFriend();
-  showView('view-friend');
-}
-
-function renderFriend() {
-  const renderGroup = (title, list, key) => `
-    <div class="soft-card rounded-3xl p-5 space-y-3">
-      <div class="text-sm font-extrabold text-slate-600">${title}</div>
-      ${list.map((q, qi) => `
-        <div>
-          <div class="text-xs text-slate-500 mb-1.5">${q.q || q.s}</div>
-          <div class="flex flex-wrap gap-2">
-            ${q.opts.map((o, oi) => `
-              <button onclick="state.fAns.${key}[${qi}]=${oi};renderFriend();" class="pill-opt ${state.fAns[key][qi]===oi?'active':''}">${o}</button>
-            `).join('')}
-          </div>
-        </div>
-      `).join('')}
-    </div>`;
-  document.getElementById('friend-blocks').innerHTML =
-    renderGroup('性格與日常', FRIEND_Q.habits, 'habits') +
-    renderGroup('短情景', FRIEND_Q.shorts, 'shorts') +
-    renderGroup('連續長情景', FRIEND_Q.story, 'story');
-
-  document.getElementById('media-grid').innerHTML = FRIEND_Q.media.map(m => {
-    const d = state.fAns.media[m.id] || { text:'', img:null };
-    return `<div class="bg-white/90 rounded-2xl p-3 border border-slate-100 space-y-2">
-      <div class="text-xs font-bold text-slate-600">${m.label}</div>
-      <label class="block h-28 rounded-xl bg-sky-50/70 border border-dashed border-sky-200 overflow-hidden cursor-pointer flex items-center justify-center">
-        ${d.img ? `<img src="${d.img}" class="w-full h-full object-cover" />` : `<span class="text-xs text-sky-400">＋ 海報</span>`}
-        <input type="file" accept="image/*" class="hidden" onchange="pickImg(event, v=>{ state.fAns.media['${m.id}']={...(state.fAns.media['${m.id}']||{}),img:v}; renderFriend(); })" />
-      </label>
-      <input type="text" value="${d.text||''}" oninput="state.fAns.media['${m.id}']={...(state.fAns.media['${m.id}']||{}),text:this.value}" placeholder="打字..." class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-50 border border-slate-200" />
-    </div>`;
-  }).join('');
-}
-
-function pickImg(e, cb) {
-  const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader(); r.onload = ev => cb(ev.target.result); r.readAsDataURL(f);
-}
-function setAv(imgId, txtId, v) {
-  const im = document.getElementById(imgId); im.src = v; im.classList.remove('hidden');
-  document.getElementById(txtId).classList.add('hidden');
-}
-
-function openModal(url, name) {
-  document.getElementById('modal-img').src = url;
-  const dl = document.getElementById('modal-dl'); dl.href = url; dl.download = name;
-  document.getElementById('modal').classList.remove('hidden');
-}
-
-function exportTablePNG() {
-  const t = TABLES[state.theme], pal = PAL[t.pal], sel = state.sel[state.theme];
-  const cats = t.cats.filter(c => !c.fold || c.items.some((_,i)=>sel[t.cats.indexOf(c)+'-'+i]!==undefined));
-  const w = 960, pad = 36, cols = 5, gap = 10, cw = (w-pad*2-gap*4)/cols, ch = 44;
-  let h = 150 + cats.reduce((a,c)=>a+42+Math.ceil(c.items.length/cols)*(ch+gap)+18,0) + 240;
-  const cv = document.createElement('canvas'); cv.width=w*2; cv.height=h*2;
-  const ctx = cv.getContext('2d'); ctx.scale(2,2);
-  ctx.fillStyle='#f8fbff'; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#334155'; ctx.font='bold 26px sans-serif'; ctx.fillText(t.name, pad, 56);
-  const nick = document.getElementById('table-nick').value.trim();
-  ctx.fillStyle='#64748b'; ctx.font='15px sans-serif'; ctx.fillText(nick ? '署名：'+nick : '星霧填表館', pad, 86);
-  let y = 120;
-  cats.forEach((c) => {
-    const ci = t.cats.indexOf(c);
-    ctx.fillStyle='#475569'; ctx.font='bold 17px sans-serif'; ctx.fillText(c.name, pad, y+20); y+=34;
-    c.items.forEach((it,ii)=>{
-      const r=Math.floor(ii/cols), col=ii%cols, x=pad+col*(cw+gap), yy=y+r*(ch+gap), lv=sel[ci+'-'+ii];
-      ctx.fillStyle = lv!==undefined ? pal[lv].bg : '#ffffff';
-      ctx.fillRect(x,yy,cw,ch);
-      if (lv!==undefined){ ctx.strokeStyle=pal[lv].bd; ctx.lineWidth=1.5; ctx.strokeRect(x,yy,cw,ch); }
-      ctx.fillStyle='#334155'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.fillText(it, x+cw/2, yy+27); ctx.textAlign='left';
+function exportTablePNG(){
+  const t=TABLES[S.theme],pal=PALETTES[t.pal],sel=S.sel[S.theme];
+  const cats=t.cats.filter(c=>!c.fold||c.items.some((_,i)=>sel[t.cats.indexOf(c)+'-'+i]!==undefined));
+  const w=1060,pad=36,cols=5,gap=10,cw=(w-pad*2-gap*4)/cols,ch=54;
+  const h=150+cats.reduce((a,c)=>a+40+Math.ceil(c.items.length/cols)*(ch+gap)+18,0)+80;
+  const cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;const ctx=cv.getContext('2d');ctx.scale(2,2);
+  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#f8faff');g.addColorStop(0.5,'#fff5fb');g.addColorStop(1,'#eef6ff');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#1e1b4b';ctx.font='900 28px sans-serif';ctx.fillText(t.name,pad,58);
+  const nick=document.getElementById('t-nick').value.trim()||'匿名鑑賞家';
+  ctx.fillStyle='#64748b';ctx.font='700 14px sans-serif';ctx.fillText(`填表人：${nick}`,pad,86);
+  let y=120;
+  cats.forEach(c=>{const ci=t.cats.indexOf(c);ctx.fillStyle='#1e1b4b';ctx.font='900 16px sans-serif';ctx.fillText(c.title,pad,y+20);y+=34;
+    c.items.forEach((it,ii)=>{const r=Math.floor(ii/cols),col=ii%cols,x=pad+col*(cw+gap),yy=y+r*(ch+gap),lv=sel[ci+'-'+ii],p=lv!==undefined?pal[lv]:null;
+      ctx.fillStyle=p?p.bg:'#fff';ctx.fillRect(x,yy,cw,ch);ctx.strokeStyle=p?p.bd:'#cbd5e1';ctx.strokeRect(x,yy,cw,ch);
+      ctx.fillStyle='#0f172a';ctx.font='800 12.5px sans-serif';ctx.fillText(it.n,x+10,yy+22);ctx.fillStyle='#64748b';ctx.font='10.5px sans-serif';ctx.fillText(it.s,x+10,yy+41);
     });
-    y += Math.ceil(c.items.length/cols)*(ch+gap)+18;
+    y+=Math.ceil(c.items.length/cols)*(ch+gap)+18;
   });
-  const st = calcStats();
-  const rcv = document.createElement('canvas'); rcv.width=260; rcv.height=220; drawRadar(rcv, t.axes, st.vals);
-  ctx.drawImage(rcv, pad, y);
-  ctx.fillStyle='#334155'; ctx.font='bold 20px sans-serif'; ctx.fillText(`${st.topName} 主導 · 已填 ${st.total} 項`, pad+290, y+80);
-  openModal(cv.toDataURL('image/png'), state.theme+'.png');
+  openModal(cv.toDataURL('image/png'),`${S.theme}_archive.png`);
 }
 
-async function exportFriendPNG() {
-  const a = document.getElementById('name-a').value.trim() || '我';
-  const b = document.getElementById('name-b').value.trim() || '朋友';
-  const title = state.fMode==='self' ? `${a} · 自己填` : `${a} 填 ${b}`;
-  const cards = [];
-  for (const m of FRIEND_Q.media) {
-    const d = state.fAns.media[m.id];
-    if (d && (d.text || d.img)) {
-      let im = null;
-      if (d.img) { im = await new Promise(res=>{ const o=new Image(); o.onload=()=>res(o); o.onerror=()=>res(null); o.src=d.img; }); }
-      cards.push({ ...m, text:d.text||'', im });
-    }
+async function exportFriendPNG(){
+  const a=document.getElementById('f-a').value.trim()||'我',b=document.getElementById('f-b').value.trim()||'朋友';
+  const cards=[];
+  for(const m of FRIEND.media){const d=S.fAns.media[m.id];if(d&&(d.text||d.img)){let im=null;if(d.img)im=await new Promise(res=>{const o=new Image();o.onload=()=>res(o);o.onerror=()=>res(null);o.src=d.img;});cards.push({...m,text:d.text||'',im});}}
+  const lines=[...FRIEND.habits.map((q,i)=>`${q.q}：${S.fAns.habits[i]!==undefined?q.opts[S.fAns.habits[i]]:'—'}`),...FRIEND.shorts.map((q,i)=>`${q.q}：${S.fAns.shorts[i]!==undefined?q.opts[S.fAns.shorts[i]]:'—'}`),...FRIEND.story.map((q,i)=>`${q.q}：${S.fAns.story[i]!==undefined?q.opts[S.fAns.story[i]]:'—'}`),...FRIEND.vibe.map((q,i)=>`${q.q}：${S.fAns.vibe[i]!==undefined?q.opts[S.fAns.vibe[i]]:'—'}`)];
+  const w=940,pad=36,rows=Math.ceil(lines.length/2),h=140+rows*30+(cards.length?50+Math.ceil(cards.length/3)*215:0)+40;
+  const cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;const ctx=cv.getContext('2d');ctx.scale(2,2);
+  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#f0f9ff');g.addColorStop(0.5,'#fdf2f8');g.addColorStop(1,'#f5f3ff');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#1e1b4b';ctx.font='900 26px sans-serif';ctx.fillText(S.fMode==='self'?`${a} · 自己填（22 題）`:`${a} 填 ${b}（22 題）`,pad,58);
+  ctx.font='700 14px sans-serif';ctx.fillStyle='#334155';lines.forEach((l,i)=>ctx.fillText(l,pad+(i%2)*440,104+Math.floor(i/2)*30));
+  if(cards.length){
+    const y0=104+rows*30+24,cw=(w-pad*2-24)/3;
+    cards.forEach((c,i)=>{const x=pad+(i%3)*(cw+12),y=y0+Math.floor(i/3)*204;ctx.fillStyle='#fff';ctx.fillRect(x,y,cw,190);ctx.fillStyle='#6366f1';ctx.font='800 13px sans-serif';ctx.fillText(c.label,x+12,y+24);if(c.im)ctx.drawImage(c.im,x+12,y+34,cw-24,118);ctx.fillStyle='#0f172a';ctx.font='800 13px sans-serif';ctx.fillText(c.text,x+12,y+174);});
   }
-  const w=880, pad=36, h=520 + Math.ceil(cards.length/3)*215;
-  const cv=document.createElement('canvas'); cv.width=w*2; cv.height=h*2;
-  const ctx=cv.getContext('2d'); ctx.scale(2,2);
-  ctx.fillStyle='#fff9fc'; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#334155'; ctx.font='bold 26px sans-serif'; ctx.fillText(title, pad, 60);
-  let y = 105;
-  const lines = [
-    ...FRIEND_Q.habits.map((q,i)=>`${q.q}：${state.fAns.habits[i]!==undefined?q.opts[state.fAns.habits[i]]:'—'}`),
-    ...FRIEND_Q.shorts.map((q,i)=>`${q.q}：${state.fAns.shorts[i]!==undefined?q.opts[state.fAns.shorts[i]]:'—'}`),
-    ...FRIEND_Q.story.map((q,i)=>`${q.s}：${state.fAns.story[i]!==undefined?q.opts[state.fAns.story[i]]:'—'}`)
-  ];
-  ctx.font='15px sans-serif'; ctx.fillStyle='#475569';
-  lines.forEach((l,i)=>{ ctx.fillText(l, pad + (i%2)*410, y + Math.floor(i/2)*30); });
-  y += Math.ceil(lines.length/2)*30 + 28;
-  const cw=(w-pad*2-24)/3;
-  cards.forEach((c,i)=>{
-    const x=pad+(i%3)*(cw+12), yy=y+Math.floor(i/3)*210;
-    ctx.fillStyle='#fff'; ctx.fillRect(x,yy,cw,195);
-    ctx.fillStyle='#64748b'; ctx.font='bold 13px sans-serif'; ctx.fillText(c.label, x+12, yy+24);
-    if (c.im) ctx.drawImage(c.im, x+12, yy+34, cw-24, 120);
-    ctx.fillStyle='#334155'; ctx.fillText(c.text, x+12, yy+178);
-  });
-  openModal(cv.toDataURL('image/png'), 'friend.png');
+  openModal(cv.toDataURL('image/png'),'friend_22q.png');
 }
 </script>
 </body>
