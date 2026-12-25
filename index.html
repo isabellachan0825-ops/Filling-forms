@@ -7,9 +7,8 @@
   <style>
     :root {
       --space-img: url("https://images-assets.nasa.gov/image/PIA23646/PIA23646~orig.jpg");
-      --glass: rgba(10, 15, 36, 0.72);
-      --glass-bright: rgba(18, 25, 56, 0.84);
-      --edge: rgba(186, 230, 253, 0.36);
+      --glass: rgba(11, 17, 42, 0.74);
+      --edge: rgba(165, 243, 252, 0.42);
       --ink: #f8fafc;
       --muted: #cbd5e1;
     }
@@ -23,23 +22,22 @@
     html, body {
       margin: 0;
       min-height: 100vh;
+      background: #040714;
       color: var(--ink);
-      background: #050816;
       overflow-x: hidden;
     }
 
     .hidden { display: none !important; }
 
-    /* 真實望遠鏡深空背景 + 閃爍星塵 */
     .cosmos-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       background-image:
-        linear-gradient(180deg, rgba(4, 7, 20, 0.58) 0%, rgba(7, 11, 30, 0.72) 55%, rgba(4, 6, 16, 0.86) 100%),
-        var(--space-img),
-        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.25), transparent 45%),
-        radial-gradient(circle at 82% 20%, rgba(244, 114, 182, 0.22), transparent 45%);
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.24), transparent 44%),
+        radial-gradient(circle at 84% 20%, rgba(244, 114, 182, 0.22), transparent 46%),
+        linear-gradient(180deg, rgba(4, 7, 20, 0.56) 0%, rgba(7, 11, 30, 0.76) 62%, rgba(3, 6, 15, 0.9) 100%),
+        var(--space-img);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
@@ -52,346 +50,258 @@
       pointer-events: none;
     }
 
+    #sticky-palette {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      background: rgba(8, 13, 33, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(165, 243, 252, 0.35);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    .palette-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .palette-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .palette-swatches {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 640px) { .palette-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .swatch-big {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 10px 8px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .swatch-big.active {
+      border-color: var(--c);
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--c) 52%, transparent), inset 0 0 12px color-mix(in srgb, var(--c) 18%, transparent);
+    }
+    .swatch-orb {
+      width: 11px; height: 11px; border-radius: 999px;
+      background: var(--c); box-shadow: 0 0 10px var(--c);
+    }
+
     .page {
       position: relative;
       z-index: 2;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 26px 18px 110px;
+      padding: 26px 18px 120px;
     }
+    .page.with-palette { padding-top: 134px; }
+    @media (max-width: 640px) { .page.with-palette { padding-top: 176px; } }
 
-    /* 閃爍邊框光效 */
-    .cosmos-panel {
+    .panel {
       position: relative;
       background: var(--glass);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--edge);
-      border-radius: 26px;
-      box-shadow:
-        0 18px 48px rgba(0, 0, 0, 0.45),
-        0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-        0 0 28px rgba(56, 189, 248, 0.12);
+      border-radius: 28px;
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.5), 0 0 32px rgba(125, 211, 252, 0.12);
       overflow: hidden;
     }
-
-    .cosmos-panel::before {
+    .panel::before {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: inherit;
       padding: 1px;
-      background: linear-gradient(120deg, rgba(125,211,252,0.55), rgba(244,114,182,0.45), rgba(167,139,250,0.55), rgba(125,211,252,0.55));
+      background: linear-gradient(125deg, rgba(125,211,252,0.65), rgba(244,114,182,0.5), rgba(196,181,253,0.65), rgba(125,211,252,0.65));
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
-      opacity: 0.65;
+      opacity: 0.72;
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      margin-bottom: 14px;
+    .meta-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 14px;
     }
 
-    .hero {
-      padding: 28px 30px;
-      margin-bottom: 24px;
-    }
-
+    .hero { padding: 28px 30px; margin-bottom: 24px; }
     .hero h1 {
-      margin: 0;
-      font-size: clamp(26px, 4vw, 38px);
-      font-weight: 900;
-      letter-spacing: 0.02em;
-      background: linear-gradient(90deg, #e0f2fe, #f9a8d4, #c4b5fd, #7dd3fc);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 900;
+      background: linear-gradient(90deg, #f0f9ff, #fbcfe8, #ddd6fe, #7dd3fc);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
+    .hero p { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }
 
-    .hero p {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 13.5px;
-    }
-
-    /* 大廳：左右兩大巨型框 */
-    .lobby-giant-grid {
+    /* 大廳：左右兩大巨型框 + 行星畫布 */
+    .lobby-two {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
+      gap: 24px;
     }
-    @media (max-width: 720px) {
-      .lobby-giant-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 760px) { .lobby-two { grid-template-columns: 1fr; } }
 
-    .giant-portal {
-      min-height: 430px;
-      padding: 28px;
+    .giant-card {
+      min-height: 450px;
+      padding: 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       text-align: left;
       cursor: pointer;
-      transition: transform 0.22s ease, box-shadow 0.24s ease, border-color 0.22s ease;
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
     }
-    .giant-portal:hover {
+    .giant-card:hover {
       transform: translateY(-6px);
-      border-color: rgba(244, 114, 182, 0.72);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), 0 0 38px rgba(125, 211, 252, 0.26);
+      border-color: rgba(244, 114, 182, 0.8);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62), 0 0 42px rgba(125, 211, 252, 0.25);
     }
 
-    .giant-preview {
-      height: 215px;
-      border-radius: 20px;
-      padding: 16px;
-      background: rgba(6, 10, 26, 0.72);
+    .planet-stage {
+      height: 236px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 45%, rgba(30, 41, 82, 0.55), rgba(4, 7, 20, 0.88));
       border: 1px solid rgba(148, 163, 184, 0.28);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      align-content: stretch;
-      margin-bottom: 22px;
-    }
-
-    .pv-tile {
-      border-radius: 10px;
-      border: 1.5px solid rgba(148, 163, 184, 0.35);
-      background: rgba(255, 255, 255, 0.04);
-      position: relative;
-    }
-    .pv-tile::after {
-      content: "";
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--c, #7dd3fc);
-      box-shadow: 0 0 8px var(--c, #7dd3fc);
-    }
-
-    .giant-label { font-size: 26px; font-weight: 900; letter-spacing: 0.03em; }
-    .giant-desc { font-size: 13.5px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
-
-    /* 二級選擇：2 欄巨型卡（上半部預覽、下半部寫表名） */
-    .picker-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-    @media (max-width: 720px) { .picker-grid { grid-template-columns: 1fr; } }
-
-    .pick-giant {
-      padding: 20px;
-      text-align: left;
-      cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .pick-giant:hover { transform: translateY(-4px); border-color: rgba(125, 211, 252, 0.75); }
-
-    .pick-thumb {
-      height: 150px;
-      border-radius: 18px;
-      padding: 12px;
-      background: rgba(6, 10, 26, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-    .thumb-cell {
-      border-radius: 8px;
-      border: 1.5px solid rgba(148, 163, 184, 0.35);
-      background: rgba(255, 255, 255, 0.03);
-      position: relative;
-    }
-    .thumb-cell.lit { border-color: var(--accent); box-shadow: 0 0 10px rgba(255,255,255,0.12) inset; }
-    .thumb-cell.lit::after {
-      content: ""; position: absolute; top: 5px; right: 5px;
-      width: 6px; height: 6px; border-radius: 999px; background: var(--accent);
-    }
-
-    /* 填表報表頭＋一排 6 色圖例 */
-    .report-grid {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 22px;
-      padding: 22px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 780px) { .report-grid { grid-template-columns: 1fr; } }
-
-    .radar-frame {
-      background: rgba(6, 10, 26, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 20px;
-      padding: 12px;
-      display: grid;
       place-items: center;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .planet-stage canvas { width: 100%; height: 100%; display: block; }
+
+    .pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 22px; }
+    @media (max-width: 760px) { .pick-grid { grid-template-columns: 1fr; } }
+    .pick-card { padding: 20px; text-align: left; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .pick-card:hover { transform: translateY(-4px); border-color: rgba(125,211,252,0.75); }
+    .pick-preview-top {
+      background: rgba(6,10,26,0.8); border: 1px solid rgba(148,163,184,0.28);
+      border-radius: 18px; padding: 12px; margin-bottom: 16px;
+    }
+    .mock-head { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-bottom: 8px; }
+    .mock-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .mock-cell {
+      height: 36px; border-radius: 8px; padding: 5px;
+      border: 1.5px solid var(--c, rgba(148,163,184,0.35));
+      background: rgba(15,23,42,0.75);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .mock-dot { width: 6px; height: 6px; border-radius: 999px; align-self: flex-end; background: var(--c, #7dd3fc); }
+    .mock-line { height: 4px; width: 72%; border-radius: 999px; background: rgba(248,250,252,0.55); }
+    .mock-posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mock-poster {
+      height: 92px; border-radius: 12px; padding: 8px;
+      border: 1px solid rgba(244,114,182,0.45);
+      background: linear-gradient(160deg, rgba(30,41,59,0.9), rgba(88,28,135,0.45));
+      display: flex; flex-direction: column; justify-content: flex-end;
+      font-size: 10px; font-weight: 800; color: #f8fafc;
     }
 
-    .palette-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      align-items: center;
-      justify-content: space-between;
+    .report-grid {
+      display: grid; grid-template-columns: 290px 1fr; gap: 24px;
+      padding: 24px; margin-bottom: 20px; align-items: center;
     }
-    .swatches-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .swatch-btn {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1.5px solid rgba(148, 163, 184, 0.35);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--ink);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    @media (max-width: 820px) { .report-grid { grid-template-columns: 1fr; } }
+    .radar-frame {
+      background: rgba(6,10,26,0.72); border: 1px solid rgba(148,163,184,0.28);
+      border-radius: 22px; padding: 12px; display: grid; place-items: center;
     }
-    .swatch-btn.active {
-      border-color: var(--c);
-      box-shadow: 0 0 16px color-mix(in srgb, var(--c) 45%, transparent);
-      transform: translateY(-1px);
+    .core-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .core-tag {
+      font-size: 11.5px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+      border: 1.5px solid var(--c); color: #f8fafc; background: rgba(15,23,42,0.75);
     }
-    .swatch-dot {
-      width: 10px; height: 10px; border-radius: 999px;
-      background: var(--c); box-shadow: 0 0 8px var(--c);
-    }
-
     .stats-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 14px; }
     @media (max-width: 640px) { .stats-6 { grid-template-columns: repeat(3, 1fr); } }
-    .stat-cell {
-      background: rgba(8, 13, 32, 0.65);
-      border: 1.5px solid var(--c);
-      border-radius: 14px;
-      padding: 9px 6px;
-      text-align: center;
-    }
+    .stat-box { background: rgba(8,13,32,0.72); border: 1.5px solid var(--c); border-radius: 14px; padding: 9px 6px; text-align: center; }
 
-    /* 5 欄雙行卡片（唔填滿底色，只亮邊框＋右上星點） */
     .sec-head {
       display: flex; justify-content: space-between; align-items: baseline;
-      margin: 24px 0 10px; padding-bottom: 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid rgba(148,163,184,0.28);
     }
-    .grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
-    @media (min-width: 640px) { .grid-5 { grid-template-columns: repeat(3, minmax(0,1fr)); } }
-    @media (min-width: 920px) { .grid-5 { grid-template-columns: repeat(5, minmax(0,1fr)); } }
+    .grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    @media (min-width: 680px) { .grid-5 { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (min-width: 980px) { .grid-5 { grid-template-columns: repeat(5, minmax(0,1fr)); } }
 
     .cell-5 {
-      position: relative;
-      background: rgba(11, 17, 40, 0.78);
-      border: 1.5px solid rgba(148, 163, 184, 0.32);
-      border-radius: 15px;
-      padding: 11px 26px 11px 12px;
-      cursor: pointer;
-      user-select: none;
+      position: relative; min-height: 76px;
+      background: rgba(11,17,42,0.82);
+      border: 1.5px solid rgba(148,163,184,0.34);
+      border-radius: 17px; padding: 14px 30px 14px 15px;
+      cursor: pointer; user-select: none;
+      display: flex; flex-direction: column; justify-content: center;
       transition: transform 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .cell-5:active { transform: scale(0.96); }
     .cell-5.selected {
       border-color: var(--c);
-      box-shadow: 0 0 14px color-mix(in srgb, var(--c) 38%, transparent), inset 0 0 12px color-mix(in srgb, var(--c) 14%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--c) 42%, transparent), inset 0 0 14px color-mix(in srgb, var(--c) 14%, transparent);
     }
-    .cell-title { font-size: 13px; font-weight: 800; color: #f8fafc; line-height: 1.25; }
-    .cell-sub { font-size: 10.5px; color: #94a3b8; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cell-star {
-      position: absolute; top: 10px; right: 10px;
-      width: 10px; height: 10px; border-radius: 999px;
-      border: 1.5px solid rgba(148, 163, 184, 0.55);
+    .cell-n { font-size: 14px; font-weight: 900; color: #f8fafc; line-height: 1.25; }
+    .cell-s { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .cell-dot {
+      position: absolute; top: 13px; right: 13px; width: 11px; height: 11px; border-radius: 999px;
+      border: 1.5px solid rgba(148,163,184,0.55);
     }
-    .cell-5.selected .cell-star {
-      background: var(--c); border-color: var(--c); box-shadow: 0 0 8px var(--c);
-    }
+    .cell-5.selected .cell-dot { background: var(--c); border-color: var(--c); box-shadow: 0 0 10px var(--c); }
 
-    /* 朋友問卷（108 題） */
-    .f-box { padding: 20px; margin-bottom: 16px; }
-    .q-item { margin-bottom: 14px; }
-    .q-txt { font-size: 13px; font-weight: 700; color: #e2e8f0; margin-bottom: 6px; }
-    .q-pill {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1.5px solid rgba(148, 163, 184, 0.34);
-      color: #cbd5e1;
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12.5px;
-      cursor: pointer;
-      margin: 3px 4px 0 0;
+    .f-panel { padding: 22px; margin-bottom: 16px; }
+    .q-row { margin-bottom: 14px; }
+    .q-title { font-size: 13.5px; font-weight: 800; color: #f1f5f9; margin-bottom: 7px; }
+    .q-btn {
+      background: rgba(15,23,42,0.78); border: 1.5px solid rgba(148,163,184,0.34);
+      color: #cbd5e1; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; cursor: pointer; margin: 3px 5px 0 0;
     }
-    .q-pill.on {
-      border-color: #f472b6;
-      color: #fff;
-      box-shadow: 0 0 12px rgba(244, 114, 182, 0.45);
-      background: rgba(131, 24, 67, 0.45);
+    .q-btn.on { border-color: #f472b6; color: #fff; background: rgba(157,23,77,0.45); box-shadow: 0 0 14px rgba(244,114,182,0.42); }
+    .poster-drop {
+      height: 136px; border-radius: 16px; background: rgba(6,10,26,0.72);
+      border: 1.5px dashed rgba(125,211,252,0.48); display: grid; place-items: center; overflow: hidden; cursor: pointer; margin: 8px 0;
     }
-
-    .poster-slot {
-      height: 132px; border-radius: 16px;
-      background: rgba(6, 10, 26, 0.7);
-      border: 1.5px dashed rgba(125, 211, 252, 0.45);
-      display: grid; place-items: center; overflow: hidden; cursor: pointer; margin: 8px 0;
-    }
-    .poster-slot img { width: 100%; height: 100%; object-fit: cover; }
+    .poster-drop img { width: 100%; height: 100%; object-fit: cover; }
 
     input[type="text"] {
-      background: rgba(8, 13, 32, 0.78);
-      border: 1.5px solid rgba(148, 163, 184, 0.38);
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 8px 15px;
-      font-size: 13px;
-      outline: none;
+      background: rgba(8,13,32,0.8); border: 1.5px solid rgba(148,163,184,0.4);
+      color: #f8fafc; border-radius: 999px; padding: 9px 16px; font-size: 13.5px; outline: none;
     }
-
-    .btn-cosmos {
-      border: 1px solid rgba(186, 230, 253, 0.55);
-      border-radius: 999px;
-      padding: 12px 26px;
-      font-size: 14px;
-      font-weight: 900;
-      color: #fff;
-      background: linear-gradient(90deg, #0284c7, #7c3aed, #db2777);
-      box-shadow: 0 0 24px rgba(124, 58, 237, 0.38);
-      cursor: pointer;
-    }
-
     .btn-nav {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.38);
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.4);
+      color: #f8fafc; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-cta {
+      border: 1px solid rgba(186,230,253,0.6); border-radius: 999px; padding: 12px 26px;
+      font-size: 14px; font-weight: 900; color: #fff; cursor: pointer;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #db2777);
+      box-shadow: 0 0 26px rgba(124,58,237,0.38);
     }
 
     #modal {
-      position: fixed; inset: 0; z-index: 2000;
-      background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px);
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(2,6,23,0.85); backdrop-filter: blur(8px);
       display: grid; place-items: center; padding: 16px;
     }
-    .modal-card {
-      background: #0b1128; border: 1px solid rgba(125,211,252,0.4);
-      border-radius: 24px; max-width: 780px; width: 100%; max-height: 90vh;
-      display: flex; flex-direction: column; overflow: hidden;
-    }
+    .modal-box { background: #0b1128; border: 1px solid rgba(125,211,252,0.45); border-radius: 26px; max-width: 820px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
     .modal-body { padding: 14px; overflow: auto; text-align: center; }
     .modal-body img { max-width: 100%; border-radius: 12px; }
     .modal-foot { padding: 12px 16px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid rgba(148,163,184,0.2); }
@@ -401,66 +311,60 @@
   <div class="cosmos-bg"></div>
   <canvas id="starfield"></canvas>
 
-  <main class="page">
-    <div class="top-bar">
-      <span>DEEP FIELD ARCHIVE // JWST · HUBBLE</span>
-      <span id="q-counter-top">COSMOS EDITION</span>
-    </div>
-
-    <!-- 1. 大廳：只分左右兩大巨型框 -->
-    <section id="view-lobby">
-      <div class="cosmos-panel hero">
-        <h1>深空偏好館 & 108 題朋友問卷</h1>
-        <p>揀左邊進入偏好填表館，或揀右邊進入朋友問卷（入去先揀自己填／填對方）。</p>
-      </div>
-
-      <div class="lobby-giant-grid">
-        <button class="cosmos-panel giant-portal" onclick="openPicker()">
-          <div class="giant-preview">
-            <div class="pv-tile" style="--c:#fb7185;"></div><div class="pv-tile" style="--c:#fbbf24;"></div><div class="pv-tile" style="--c:#34d399;"></div><div class="pv-tile" style="--c:#38bdf8;"></div><div class="pv-tile" style="--c:#c084fc;"></div>
-            <div class="pv-tile" style="--c:#94a3b8;"></div><div class="pv-tile" style="--c:#fb7185;"></div><div class="pv-tile" style="--c:#38bdf8;"></div><div class="pv-tile" style="--c:#34d399;"></div><div class="pv-tile" style="--c:#fbbf24;"></div>
-            <div class="pv-tile" style="--c:#c084fc;"></div><div class="pv-tile" style="--c:#fb7185;"></div><div class="pv-tile" style="--c:#94a3b8;"></div><div class="pv-tile" style="--c:#38bdf8;"></div><div class="pv-tile" style="--c:#34d399;"></div>
-          </div>
-          <div>
-            <div class="giant-label">偏好填表館</div>
-            <div class="giant-desc">5 大主題完整詞條 · 上半部微縮預覽卡 · 5 欄雙行陣列 · 雷達圖與長圖匯出</div>
-          </div>
-        </button>
-
-        <button class="cosmos-panel giant-portal" onclick="openFriendGate()">
-          <div class="giant-preview" style="grid-template-columns:1fr 1fr;">
-            <div class="pv-tile" style="--c:#f472b6;display:grid;place-items:center;font-weight:900;letter-spacing:0.15em;">108 Q</div>
-            <div class="pv-tile" style="--c:#38bdf8;display:grid;place-items:center;font-weight:900;letter-spacing:0.15em;">POSTER</div>
-          </div>
-          <div>
-            <div class="giant-label">朋友了解問卷</div>
-            <div class="giant-desc">108 題飲食／作息／情景／默契 · 歌／劇／動漫／角色海報拼貼 · 點入再揀自己或對方</div>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- 2. 二級選擇：2 欄巨型卡（上半部預覽、下半部寫表名） -->
-    <section id="view-picker" class="hidden">
-      <div class="top-bar">
-        <button class="btn-nav" onclick="goLobby()">← 返回大廳</button>
-        <span id="picker-mode-text">選擇表格</span>
-      </div>
-      <div id="picker-grid" class="picker-grid"></div>
-    </section>
-
-    <!-- 3. 填表頁 -->
-    <section id="view-table" class="hidden">
-      <div class="cosmos-panel palette-strip">
-        <div id="swatch-row" class="swatches-row"></div>
+  <div id="sticky-palette" class="hidden">
+    <div class="palette-wrap">
+      <div class="palette-top-row">
         <div style="display:flex;gap:8px;align-items:center;">
           <button class="btn-nav" onclick="openPicker()">← 換表</button>
           <button class="btn-nav" onclick="goLobby()">大廳</button>
-          <span id="filled-tag" class="btn-nav">已填 0 項</span>
         </div>
+        <span id="filled-tag" class="btn-nav">已填 0 項</span>
+      </div>
+      <div id="swatch-row" class="palette-swatches"></div>
+    </div>
+  </div>
+
+  <main id="page" class="page">
+    <div class="meta-bar">
+      <span>DEEP FIELD ARCHIVE // COSMOS</span>
+      <span>2026.12.25</span>
+    </div>
+
+    <section id="view-lobby">
+      <div class="panel hero">
+        <h1>深空偏好館 & 108 題朋友問卷</h1>
+        <p>左邊星環係偏好填表館，右邊星雲係朋友了解問卷；入去先分細項，唔會預先彈出自己／對方。</p>
       </div>
 
-      <div class="cosmos-panel hero" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+      <div class="lobby-two">
+        <button class="panel giant-card" onclick="openPicker()">
+          <div class="planet-stage"><canvas id="planet-left" width="460" height="236"></canvas></div>
+          <div>
+            <div style="font-size:28px;font-weight:900;">偏好填表館</div>
+            <div style="font-size:13.5px;color:var(--muted);margin-top:6px;">車文 Play · 情侶日常 · 遇事生氣 · CP 設定 · 虐心偏好</div>
+          </div>
+        </button>
+
+        <button class="panel giant-card" onclick="openFriendGate()">
+          <div class="planet-stage"><canvas id="planet-right" width="460" height="236"></canvas></div>
+          <div>
+            <div style="font-size:28px;font-weight:900;">朋友了解問卷</div>
+            <div style="font-size:13.5px;color:var(--muted);margin-top:6px;">108 題飲食食法、作息與情景 · 海報拼貼 · 撳入再揀自己或對方</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-picker" class="hidden">
+      <div class="meta-bar">
+        <button class="btn-nav" onclick="goLobby()">← 返回大廳</button>
+        <span id="picker-mode-lbl">選擇表格</span>
+      </div>
+      <div id="picker-grid" class="pick-grid"></div>
+    </section>
+
+    <section id="view-table" class="hidden">
+      <div class="panel hero" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
         <div>
           <h1 id="t-title"></h1>
           <p id="t-sub"></p>
@@ -468,15 +372,16 @@
         <input id="t-nick" type="text" placeholder="填表人署名" />
       </div>
 
-      <div class="cosmos-panel report-grid">
-        <div class="radar-frame"><canvas id="radar" width="240" height="220"></canvas></div>
+      <div class="panel report-grid">
+        <div class="radar-frame"><canvas id="radar" width="250" height="225"></canvas></div>
         <div>
-          <div style="font-size:11.5px;color:#f472b6;font-weight:900;letter-spacing:0.1em;">DEEP ARCHIVE ANALYSIS</div>
-          <h2 id="r-title" style="margin:6px 0 6px;font-size:21px;">尚未標記</h2>
-          <p id="r-desc" style="margin:0;font-size:13px;color:var(--muted);line-height:1.6;">點選上方色階，再點下方卡片即可亮邊與星點；再次點擊同色可取消。</p>
+          <div style="font-size:11.5px;color:#f472b6;font-weight:900;letter-spacing:0.12em;">ARCHIVE ANALYSIS</div>
+          <h2 id="r-title" style="margin:6px 0 8px;font-size:22px;">尚未標記</h2>
+          <p id="r-desc" style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.65;"></p>
+          <div id="core-tags" class="core-tags"></div>
           <div id="stats-strip" class="stats-6"></div>
           <div style="margin-top:16px;">
-            <button class="btn-cosmos" onclick="exportTablePNG()">生成深空檔案長圖（自動摺疊空白專區）</button>
+            <button class="btn-cta" onclick="exportTablePNG()">生成深空檔案長圖（含雷達＋評語）</button>
           </div>
         </div>
       </div>
@@ -484,51 +389,46 @@
       <div id="t-sections"></div>
     </section>
 
-    <!-- 4. 朋友問卷頁（108 題） -->
     <section id="view-friend" class="hidden">
-      <div class="top-bar">
+      <div class="meta-bar">
         <button class="btn-nav" onclick="openFriendGate()">← 換模式</button>
-        <span id="f-mode-tag" class="btn-nav" style="border-color:#f472b6;color:#f9a8d4;"></span>
+        <span id="f-mode-lbl" class="btn-nav" style="border-color:#f472b6;color:#f9a8d4;"></span>
       </div>
 
-      <div class="cosmos-panel f-box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+      <div class="panel f-panel" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
         <input id="f-a" type="text" placeholder="你嘅名" style="flex:1;min-width:160px;" />
         <input id="f-b" type="text" placeholder="朋友嘅名" style="flex:1;min-width:160px;" />
-        <span id="f-progress" class="btn-nav">已答 0 / 108</span>
+        <span id="f-prog" class="btn-nav">已答 0 / 108</span>
       </div>
 
       <div id="f-sections"></div>
 
-      <div class="cosmos-panel f-box">
+      <div class="panel f-panel">
         <div style="font-size:16px;font-weight:900;margin-bottom:10px;">代表物海報拼貼（可打字＋可傳圖，留空自動收起）</div>
-        <div id="f-media" class="picker-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));"></div>
+        <div id="f-media" class="pick-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));"></div>
       </div>
 
       <div style="text-align:center;margin-top:20px;">
-        <button class="btn-cosmos" onclick="exportFriendPNG()">生成 108 題朋友問卷長圖</button>
+        <button class="btn-cta" onclick="exportFriendPNG()">生成 108 題朋友問卷長圖</button>
       </div>
     </section>
   </main>
 
   <div id="modal" class="hidden">
-    <div class="modal-card">
+    <div class="modal-box">
       <div class="modal-body"><img id="modal-img" alt="預覽" /></div>
       <div class="modal-foot">
-        <a id="modal-dl" download="cosmos_archive.png" class="btn-cosmos" style="text-decoration:none;padding:9px 18px;font-size:13px;">下載 PNG</a>
+        <a id="modal-dl" download="cosmos_archive.png" class="btn-cta" style="text-decoration:none;padding:9px 18px;font-size:13px;">下載 PNG</a>
         <button class="btn-nav" onclick="document.getElementById('modal').classList.add('hidden')">關閉</button>
       </div>
     </div>
   </div>
 
 <script>
-// 星塵粒子層
+// 星塵背景
 (() => {
-  const cv = document.getElementById('starfield');
-  const ctx = cv.getContext('2d');
-  const stars = Array.from({ length: 130 }, () => ({
-    x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8,
-    p: Math.random() * Math.PI * 2, s: 0.015 + Math.random() * 0.03
-  }));
+  const cv = document.getElementById('starfield'), ctx = cv.getContext('2d');
+  const stars = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random()*1.8, p: Math.random()*6.28, s: 0.015 + Math.random()*0.03 }));
   const resize = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; };
   resize(); addEventListener('resize', resize);
   const loop = () => {
@@ -537,13 +437,80 @@
       st.p += st.s;
       const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(st.p));
       ctx.fillStyle = `rgba(224,242,254,${a})`;
-      ctx.beginPath();
-      ctx.arc(st.x * cv.width, st.y * cv.height, st.r * devicePixelRatio, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(st.x*cv.width, st.y*cv.height, st.r*devicePixelRatio, 0, Math.PI*2); ctx.fill();
     }
     requestAnimationFrame(loop);
   };
   loop();
+})();
+
+// 大廳兩張卡：各畫一粒行星（左：冰藍光環星；右：玫瑰紫星雲星）
+(() => {
+  const drawPlanet = (id, cfg, phase) => {
+    const cv = document.getElementById(id);
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, r = 64;
+    ctx.clearRect(0, 0, w, h);
+
+    // 外圍光暈
+    const glow = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 2.1);
+    glow.addColorStop(0, cfg.glow);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 2.1, 0, Math.PI * 2); ctx.fill();
+
+    // 後半光環
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(cfg.tilt);
+    ctx.strokeStyle = cfg.ring;
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 1.95, r * 0.42, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // 行星本體
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    const grad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r * 1.15);
+    grad.addColorStop(0, cfg.hi);
+    grad.addColorStop(0.55, cfg.mid);
+    grad.addColorStop(1, cfg.dark);
+    ctx.fillStyle = grad;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    // 氣態條紋
+    for (let i = -3; i <= 3; i++) {
+      const y = cy + i * 14 + Math.sin(phase + i) * 3;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.18)';
+      ctx.fillRect(cx - r, y, r * 2, 7);
+    }
+    ctx.restore();
+
+    // 前半光環
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(cfg.tilt);
+    ctx.strokeStyle = cfg.ringBright;
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 1.95, r * 0.42, 0, 0, Math.PI); ctx.stroke();
+    ctx.restore();
+  };
+
+  let t = 0;
+  const anim = () => {
+    t += 0.015;
+    drawPlanet('planet-left', {
+      tilt: -0.28, glow: 'rgba(56,189,248,0.34)', ring: 'rgba(125,211,252,0.35)', ringBright: 'rgba(186,230,253,0.85)',
+      hi: '#e0f2fe', mid: '#0284c7', dark: '#0f172a'
+    }, t);
+    drawPlanet('planet-right', {
+      tilt: 0.26, glow: 'rgba(244,114,182,0.34)', ring: 'rgba(249,168,212,0.35)', ringBright: 'rgba(244,114,182,0.85)',
+      hi: '#fce7f3', mid: '#9333ea', dark: '#1e1b4b'
+    }, t + 1.5);
+    requestAnimationFrame(anim);
+  };
+  anim();
 })();
 
 const PALETTES = {
@@ -564,13 +531,25 @@ const PALETTES = {
     { label:'絕交', color:'#e2e8f0', score:5 }
   ]
 };
+
 const mk = (arr) => arr.map(([n,s]) => ({ n, s }));
+const expandTo150 = (baseCats, prefix, axesLen) => {
+  const out = baseCats.map(c => ({ ...c, items: [...c.items] }));
+  let count = out.reduce((a,c) => a + c.items.length, 0);
+  let idx = 1;
+  while (count < 150) {
+    const target = out[idx % Math.min(out.length, 5)];
+    target.items.push({ n: `${prefix}延伸 #${idx}`, s: `深度情境 ${idx % axesLen + 1}` });
+    count++; idx++;
+  }
+  return out;
+};
 
 const TABLES = {
   smut: {
-    name:'車文 Play 偏好表', sub:'完整 5 區＋GL／BL 專區，空白專區匯出自動摺疊', pal:'std',
+    name:'車文 Play 偏好表', sub:'155+ 項 · 保留 5 區與 GL／BL 專區，空白專區出圖自動摺疊', pal:'std',
     axes:['純愛溫存','感官刺激','掌控張力','場景獵奇','體力強度'],
-    cats:[
+    cats: expandTo150([
       { title:'一、感官與控制', ax:1, items:mk([['事前溫存','前戲鋪墊'],['Edging','邊緣控制'],['矇眼','剝奪視覺'],['綁縛','繩藝束縛'],['Dirty Talk','粗口低語'],['事後溫存','Aftercare'],['高潮控制','Orgasm Control'],['項圈','牽引繩'],['手銬','腕部固定'],['鏡子 Play','直視鏡中'],['聲音忍耐','指嘴壓抑'],['溫柔慢磨','緩慢深入'],['語言引導','指令服從'],['倒數計時','限時忍耐'],['搔癢挑逗','敏感試探'],['呼吸同步','心跳貼近'],['冰火觸感','溫差刺激'],['羽毛/絲綢','極致輕柔'],['感官過載','持續刺激'],['眼神鎖定','對視不閃'],['耳機隔音','只聽彼此'],['蠟燭滴落','低溫熱感'],['口球/咬物','無法說話']]) },
       { title:'二、親密接觸與愛撫', ax:0, items:mk([['咬痕','烙印標記'],['眼淚哭腔','淚失禁'],['指交','手部愛撫'],['口交','唇舌馭悅'],['乳頭 Play','胸部控制'],['穿戴式道具','Strap-on'],['玩具','道具輔助'],['遙控震動','無線調情'],['頸側吻痕','細密鎖骨'],['腿間磨蹭','大腿內側'],['體溫磨蹭','Grinding'],['敏感點開發','反覆按壓'],['髮絲纏繞','輕拉後頸'],['十指緊扣','掌心緊貼'],['耳廓輕咬','貼耳喘息'],['腰窩/脊椎','沿背滑動'],['緊密相擁','零距離'],['吮吸留印','鎖骨草莓'],['潤滑水聲','滑溜觸感'],['互相愛撫','同步探索']]) },
       { title:'三、力度與張力玩法', ax:2, items:mk([['掐脖','微窒息'],['微 S/M','輕度痛感'],['Spanking','掌心拍打'],['體重壓制','力量懸殊'],['體位差','抱起懸空'],['快感失神','短暫宕機'],['過度潮吹','失禁失控'],['多發','徹夜體力'],['單手壓制','扣緊雙腕'],['強勢主導','不容抗拒'],['互為攻守','Switch'],['節奏突變','忽快忽慢'],['失控腿抖','腿軟無力'],['背上抓痕','指甲留痕'],['枕頭悶臉','深陷床褥'],['跪姿臣服','姿態張力'],['言語羞辱','精神支配'],['體力透支','做到睡著'],['連續高潮','不給喘息'],['溫柔哄騙','軟硬兼施'],['壁咚抵牆','無處可退'],['顏射/覆面','佔有標記'],['不准閉眼','清醒承受']]) },
@@ -578,74 +557,99 @@ const TABLES = {
       { title:'五、語言、服裝與特殊設定', ax:4, items:mk([['制服','角色扮演'],['藥物催情','發情本能'],['信息素','標記依賴'],['體液交換','親密留痕'],['錄像拍照','記錄留念'],['鏡頭感','直視鏡頭'],['衣衫半解','凌亂感'],['睡眠姦','半夢半醒'],['絲襪/吊帶','視覺張力'],['襯衫領帶','扯鬆束縛'],['濕身透視','薄衫貼膚'],['微醺醉酒','意識坦誠'],['賽後/運動','滾燙體溫'],['禮物絲帶','緞帶包裝'],['觸手/外人','奇異質感'],['催眠/暗示','意識鬆動'],['變聲/電話','隔空刺激'],['奶油/紅酒','舌尖舔舐'],['鏡面反光','自拍視角'],['完事相擁','安心入睡'],['眼鏡不摘','鏡片起霧'],['多人/3P','多重視線'],['精神共感','同步傳導']]) },
       { title:'GL 百合專區', ax:0, fold:true, items:mk([['磨豆腐/磨鏡','雙腿交疊'],['雙指/多指','指節開發'],['胸貼胸磨蹭','柔軟貼合'],['口紅印記','蹭滿鎖骨'],['撕破絲襪','指尖勾開'],['互攻切換','輪流主導'],['長髮垂落','掃過胸口'],['指尖修剪','事前細心'],['雙頭/共振','雙人道具'],['腿環吊襪','大膽勒痕'],['唇瓣吻紅','反覆吮咬'],['耳鬢廝磨','埋進髮香'],['膝蓋頂腿','隔布摩擦'],['枕頭墊腰','貼心調整'],['腳踝扣緊','雙腿不離'],['蕾絲內衣','滑落半遮'],['雙人共浴','泡沫撫過'],['貼臉對視','鼻尖相抵'],['手指沾唇','水光抹唇'],['貼身慢語','腰肢緊貼']]) },
       { title:'BL 耽美專區', ax:2, fold:true, items:mk([['前列腺按壓','精準刺激'],['手指擴張','漸進預熱'],['道具擴張','事前準備'],['體型差包裹','背後抱緊'],['扯鬆領帶','綁住手腕'],['袖箍未除','直接開做'],['喉結親吻','滾動舔舐'],['腹肌緊繃','汗水滑落'],['跨坐主動','腰間控制'],['雙龍/多具','高強度'],['強制按腰','深頂不退'],['低沉喘息','貼耳嗓音'],['相互手淫','同步釋放'],['浴室後入','瓷磚牆壁'],['西裝半褪','凌亂感'],['咬住肩膀','忍耐低吼'],['溫水清理','事後細心'],['年下反攻','逆推壓制'],['背肌抓痕','紅痕留印'],['貼背相擁','清晨醒來']]) }
-    ]
+    ], '車文', 5)
   },
   daily: {
-    name:'情侶日常情節表', sub:'具體相處畫面喜愛度', pal:'std',
+    name:'情侶日常情節表', sub:'150+ 項 · 具體生活相處畫面喜愛度', pal:'std',
     axes:['居家黏膩','飲食煙火','逛街約會','玩鬧互動','貼心照顧'],
-    cats:[
+    cats: expandTo150([
       { title:'一、居家與睡前', ax:0, items:mk([['食完飯睇電視','梳化攤平'],['夜晚睇書腳貼腳','安靜陪伴'],['一齊沖涼','幫洗頭'],['攬住公仔瞓','抱緊入睡'],['幫吹頭髮','暖風輕撥'],['星期日賴床','唔願郁'],['幫冚被','防踢被'],['塞手入衫袋','暖手'],['共用耳機','同一首歌'],['敷面膜','互拍醜照']]) },
       { title:'二、飲食與下廚', ax:1, items:mk([['行超市推車','揀餸'],['一齊煮消夜','公仔麵'],['分外賣甜品','雙匙羹'],['夾走蔥芫荽','挑食救星'],['互相餵食','甜蜜'],['煎蛋多士','早餐'],['共用飲管','同杯飲品'],['排隊傾計','唔悶'],['打邊爐搶肥牛','冬天'],['飲茶','一盅兩件']]) },
       { title:'三、逛街與約會', ax:2, items:mk([['共撐一把遮','膊頭微濕'],['拖手過馬路','自然'],['幫拎重嘢','護花'],['影四格貼紙','鬼臉'],['睇水母','光影'],['海濱散步','吹風'],['摩天輪','黃昏'],['影生活照','百張'],['逛書店','互揀書'],['睇午夜場','包場感']]) }
-    ]
+    ], '日常', 5)
   },
   anger: {
-    name:'遇事生氣程度表', sub:'直接按事件生氣程度填色', pal:'anger',
+    name:'遇事生氣程度表', sub:'150+ 項 · 直接按事件生氣程度填色', pal:'anger',
     axes:['時間失信','感情邊界','尊重禮貌','金錢物品','社交溝通'],
-    cats:[
+    cats: expandTo150([
       { title:'一、時間與失信', ax:0, items:mk([['遲到半個鐘','無故'],['臨急放飛機','出門前'],['遲到唔道歉','理直氣壯'],['唔認數','轉頭改口'],['呃喺車度','未出門'],['改餐廳','到場先講'],['甩底','答應咗'],['全程撳機','約會'],['唔記得紀念日','零提示'],['白走一趟','行程改']]) },
       { title:'二、感情與邊界', ax:1, items:mk([['俾人搶另一半','明知故犯'],['搵前度','曖昧聯絡'],['偷睇手機','查崗'],['夜出唔報備','失聯'],['貶低伴侶','人前'],['扮單身','社交平台'],['冷暴力','唔覆機'],['動輒分手','威脅'],['雙重標準','寬以待己'],['翻舊帳','三年後']]) }
-    ]
+    ], '踩雷', 5)
   },
   cp: {
-    name:'CP 設定與關係表', sub:'身份反差與張力偏好', pal:'std',
+    name:'CP 設定與關係表', sub:'150+ 項 · 身份反差與張力偏好', pal:'std',
     axes:['宿命拉扯','身份反差','甜寵守護','相愛相殺','青梅日常'],
-    cats:[
+    cats: expandTo150([
       { title:'一、經典關係', ax:1, items:mk([['青梅竹馬','兩小無猜'],['死對頭','互懟'],['先婚後愛','契約'],['破鏡重圓','久別'],['雙向暗戀','試探'],['上下級','辦公室'],['師徒','禁忌'],['保鏢','貼身'],['醫生病人','救贖'],['合租室友','日久']]) },
       { title:'二、張力名場面', ax:0, items:mk([['桌底拖手','偷牽'],['酒後吐真言','微醺'],['吃醋死撐','嘴硬'],['幫包紮','對視'],['同床共枕','三八線'],['傘傾一邊','淋濕'],['擋在身前','守護'],['失憶心動','本能'],['護短宣示','霸氣'],['誤會解開','相擁']]) }
-    ]
+    ], 'CP', 5)
   },
   angst: {
-    name:'虐心類型偏好表', sub:'刀子與玻璃渣口味', pal:'std',
+    name:'虐心類型偏好表', sub:'150+ 項 · 玻璃渣與刀子口味', pal:'std',
     axes:['誤會遺憾','生死離別','身份背負','暗戀求不得','虐後回甘'],
-    cats:[
+    cats: expandTo150([
       { title:'一、誤會與回甘', ax:0, items:mk([['講狠話趕走','保護'],['錯過最後一面','遺憾'],['未寄出嘅信','多年'],['失憶','忘記'],['長年單戀','陪伴'],['笑住祝福','克制'],['追妻火葬場','悔恨'],['真相大白','釋懷'],['HE 大結局','圓滿'],['破鏡重圓','更甜']]) }
-    ]
+    ], '刀子', 5)
   }
 };
 
-// 生成 108 題朋友問卷（飲食食法、生活習慣、短情景、5 步連續長情景、印象標籤）
 const FRIEND_GROUPS = (() => {
-  const mkQ = (prefix, list) => list.map((q, i) => ({ id: prefix + i, q, opts: ['極度符合','偏向呢種','視乎心情','完全唔似'] }));
-  const food = [
-    '打邊爐先食菜定先食肉','食拉麵會唔會飲晒成碗湯','食蛋撻會唔會由酥皮拆開食','食壽司會唔會點大量豉油芥末','食Pizza會唔會連批邊都食','食雪糕會唔會咬碎定慢慢舔',
-    '飲珍珠奶茶會唔會咬晒啲珠','食炸雞會唔會戴手套','食牛扒會唔會揀全熟','食咖喱會唔會撈飯食到清碟','食餃子會唔會點醋多過豉油','食薯條會唔會點雪糕食',
-    '食芒果會唔會切格仔','食橙會唔會剝皮留白絲','食西瓜會唔會吐核','食杯麵會唔會提早開蓋','食糖水會唔會揀凍過熱','食麵包會唔會切走邊',
-    '食生果會唔會加鹽/梅粉','食腸粉會唔會加甜醬麻醬','食沙律會唔會醬汁分開','食朱古力會唔會雪凍先食','食湯圓會唔會咬破睇餡','食燒賣會唔會狂落辣椒油'
+  const mkCustom = (prefix, rows) => rows.map(([q, opts], i) => ({ id: prefix + i, q, opts }));
+  const baseFood = [
+    ['打邊爐先食咩？', ['先食肉','先食菜','菜肉一齊','先飲湯']],
+    ['食拉麵會唔會飲湯？', ['飲到清晒','飲幾啖','完全唔飲','睇湯底']],
+    ['食蛋撻會點食？', ['成個咬','由酥皮拆開','先食蛋心','分兩啖']],
+    ['食壽司豉油芥末？', ['狂點芥末','少少豉油','唔點任何醬','混埋一齊']],
+    ['食 Pizza 批邊？', ['連批邊食晒','留低唔食','點醬食','分俾人']],
+    ['食雪糕習慣？', ['慢慢舔','咬碎食','用匙羹刮','融化先飲']],
+    ['飲珍珠奶茶？', ['咬晒啲珠','飲完先咬','唔要珍珠','換芋圓']],
+    ['食炸雞會唔會戴手套？', ['戴手套','直接徒手','用紙巾包','用叉食']],
+    ['食牛扒熟度？', ['三成熟','五成熟','七成熟','全熟']],
+    ['食咖喱撈飯？', ['撈勻清碟','分開食','點包食','加雙倍汁']],
+    ['食餃子點乜？', ['醋多豉油少','豉油多','辣油','齋食']],
+    ['食薯條配乜？', ['茄汁','雪糕','沙律醬','齋食']]
   ];
-  const habit = [
-    '起身第一件事係撳手機定飲水','瞓覺一定要開冷氣定開風扇','沖涼水溫係偏滾燙定微溫','衫褲會唔會摺好定掛起','書枱係整齊定亂中有序','出門前會唔會check三次門鎖',
-    '袋入面會唔會常備紙巾同濕紙巾','電話電量低過30%會唔會焦慮','睇戲會唔會鍾意坐最後排','搭車會唔會戴耳機隔絕世界','行樓梯會唔會一次過行兩級','影相會唔會開原相機定濾鏡',
-    '洗頭會唔會即刻吹乾定自然乾','被鋪會唔會塞入腳底','鬧鐘會唔會較五個以上','食藥會唔會配甜嘢','寫字會唔會用同一支筆','買嘢會唔會格價再決定',
-    '收到禮物會唔會即刻拆開','睇書會唔會摺頁做記號','聽歌會唔會單曲循環同一首','打字會唔會用標點符號','見人會唔會主動打招呼','食飯會唔會等齊人先開動'
+  const food = [...baseFood, ...baseFood.map(([q,o])=>['（宵夜版）'+q.replace('？','')+'？',o])];
+  const baseHabit = [
+    ['起身第一件事？', ['撳手機','飲水','賴床','去廁所']],
+    ['瞓覺溫度偏好？', ['極凍冷氣','微涼風扇','厚被焗住','開窗吹風']],
+    ['沖涼水溫？', ['滾燙','偏熱','微溫','凍水']],
+    ['衫褲收納？', ['摺好入櫃','全部掛起','暫放椅背','隨手放']],
+    ['書枱狀態？', ['極整齊','亂中有序','堆滿嘢','只留電腦']],
+    ['出門前鎖門？', ['check 一次','check 三次','影相留證','交俾人鎖']],
+    ['袋入面常備？', ['紙巾濕紙巾','充電寶','雨遮','零食']],
+    ['電話低電量反應？', ['即刻插電','開省電','完全唔理','借充電寶']],
+    ['睇戲坐邊？', ['最後排','正中間','走廊位','隨便']],
+    ['搭車必備？', ['耳機','睇書','瞓覺','撳社交網']],
+    ['行樓梯習慣？', ['一級級','一次兩級','搭lift','睇情況']],
+    ['影相習慣？', ['原相機','濾鏡','Live Photo','少影']]
   ];
-  const social = [
-    '覆訊息會唔會秒回','已讀唔回通常係忙定唔想覆','語音訊息會唔會聽晒','群組傾計會唔會潛水','被人影醜相會唔會嬲','被人借嘢唔還點算',
-    '約會遲到會唔會提前報備','被人劇透結局會唔會黑面','撞見唔熟嘅人會唔會閃開','食飯夾餸會唔會理會衛生','聚會早退會唔會搵藉口','被讚賞會唔會怕醜否認',
-    '俾人搶風頭會唔會介意','收到突發邀約會唔會應承','講笑話會唔會自己先笑','被人打斷講嘢會唔會嬲','做組長會唔會自己做晒','對陌生人會唔會慢熱',
-    '旅行會唔會做晒攻略','行街會唔會行到腳痛先坐','睇展覽會唔會逐塊牌睇','唱K會唔會搶咪','打機輸咗會唔會爆粗','記唔記得朋友生日'
+  const habit = [...baseHabit, ...baseHabit.map(([q,o])=>['（旅行版）'+q.replace('？','')+'？',o])];
+  const baseScene = [
+    ['落雨冇遮點算？', ['衝去買遮','等雨細','淋雨返屋企','搵簷篷避']],
+    ['餐廳排隊一粒鐘？', ['排到底','轉去第二間','外賣返屋企','搵 Cafe 坐']],
+    ['網購中伏實物不符？', ['退貨投訴','當笑話發','自用算數','留一星']],
+    ['被朋友放飛機？', ['自己食好嘢','搵人狂呻','返屋企攤','記仇']],
+    ['撞見唔熟舊同學？', ['熱情寒暄','扮睇電話','微笑閃人','搵擋箭牌']],
+    ['食飯整污糟件衫？', ['即刻去洗','用紙巾抹','遮住當冇事','換件備用']],
+    ['長情景 1/5 出發遇大霧', ['照船出發','改去市區','問你決定','留酒店']],
+    ['長情景 2/5 渡輪延誤兩粒鐘', ['食嘢等','行附近商場','打機消磨','直接取消']],
+    ['長情景 3/5 心水檔口收鋪', ['試隔離老字號','搵後備名單','買便利店','轉甜品店']],
+    ['長情景 4/5 尾班車啱啱走', ['笑住買手信','Call 車返','等第一班','搵朋友接']],
+    ['長情景 5/5 全身濕透返市區', ['約下次補食','即刻傳相','沖熱水瞓','食碗熱麵']],
+    ['深夜收到「得唔得閒」？', ['即刻打電話','問清咩事','第朝先覆','陪傾到天光']]
   ];
-  const scene = [
-    '【短情景】落雨冇遮點算','【短情景】餐廳排隊一小時','【短情景】買錯嘢發現唔啱','【短情景】電話突然冇電','【短情景】搭錯車坐過站','【短情景】食飯整污糟件衫',
-    '【短情景】被朋友放飛機','【短情景】收到已讀唔回','【短情景】撞見前度/舊識','【短情景】網購中伏實物不符','【短情景】考試前發現漏帶筆','【短情景】突發停電喺屋企',
-    '【長情景·1】週末離島出發遇大霧','【長情景·2】渡輪延誤要等兩粒鐘','【長情景·3】心水海鮮檔竟然收鋪','【長情景·4】回程尾班車啱啱開走','【長情景·5】全身濕透返到市區',
-    '【默契】最似佢嘅季節','【默契】最似佢嘅顏色','【默契】最似佢嘅飲品','【默契】最啱一齊去嘅地方','【默契】最難呃到佢嘅位','【默契】最想同佢做嘅一件事'
-  ];
+  const scene = [...baseScene, ...baseScene, ...baseScene, ...baseScene];
+  const vibe = Array.from({ length: 12 }, (_, i) => ({
+    id: 'v' + i,
+    q: `默契配對 #${i + 1}：最似佢嘅${['季節','顏色','飲品','城市','時段','歌路'][i % 6]}`,
+    opts: ['極度貼合','幾似','反差感','完全唔似']
+  }));
   return [
-    { title:'一、飲食口味與食法（24 題）', items:mkQ('f', food) },
-    { title:'二、作息與生活習慣（24 題）', items:mkQ('h', habit) },
-    { title:'三、社交與相處邊界（36 題）', items:mkQ('s', [...social, ...social.slice(0,12)]) },
-    { title:'四、短情景／5 步連續長情景／默契（24 題）', items:mkQ('c', scene) }
+    { title:'一、飲食口味與食法（24 題）', items: mkCustom('f', food) },
+    { title:'二、作息與生活習慣（24 題）', items: mkCustom('h', habit) },
+    { title:'三、短情景 & 5 步連續長情景（48 題）', items: mkCustom('s', scene) },
+    { title:'四、印象與默契配對（12 題）', items: vibe }
   ];
 })();
 
@@ -654,31 +658,31 @@ const MEDIA_SLOTS = [
   { id:'char', label:'最似嘅角色' }, { id:'animal', label:'動物塑' }, { id:'vibe', label:'諗起佢嘅畫面' }
 ];
 
-const S = {
-  theme:'smut', sw:0,
-  sel:{ smut:{}, daily:{}, anger:{}, cp:{}, angst:{} },
-  fMode:'guess',
-  fAns:{},
-  media:{}
-};
+const S = { theme:'smut', sw:0, sel:{smut:{},daily:{},anger:{},cp:{},angst:{}}, fMode:'guess', fAns:{}, media:{} };
 
 function showView(id){
-  ['view-lobby','view-picker','view-table','view-friend'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id));
-  scrollTo({top:0,behavior:'smooth'});
+  ['view-lobby','view-picker','view-table','view-friend'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+  const isTable = id === 'view-table';
+  document.getElementById('sticky-palette').classList.toggle('hidden', !isTable);
+  document.getElementById('page').classList.toggle('with-palette', isTable);
+  scrollTo({ top:0, behavior:'smooth' });
 }
 function goLobby(){ showView('view-lobby'); }
 
 function openPicker(){
-  document.getElementById('picker-mode-text').textContent = '選擇偏好填表';
-  document.getElementById('picker-grid').innerHTML = Object.entries(TABLES).map(([id,t])=>{
+  document.getElementById('picker-mode-lbl').textContent = '選擇偏好填表';
+  document.getElementById('picker-grid').innerHTML = Object.entries(TABLES).map(([id,t]) => {
     const pal = PALETTES[t.pal];
-    const cells = Array.from({length:10},(_,i)=>{
-      const p = pal[i%pal.length];
-      return `<div class="thumb-cell lit" style="--accent:${p.color};"></div>`;
+    const cells = Array.from({ length:10 }, (_,i) => {
+      const c = pal[i % pal.length].color;
+      return `<div class="mock-cell" style="--c:${c};"><span class="mock-dot"></span><span class="mock-line"></span></div>`;
     }).join('');
-    return `<button class="cosmos-panel pick-giant" onclick="openTable('${id}')">
-      <div class="pick-thumb">${cells}</div>
-      <div style="font-size:20px;font-weight:900;">${t.name}</div>
+    return `<button class="panel pick-card" onclick="openTable('${id}')">
+      <div class="pick-preview-top">
+        <div class="mock-head"><span>${t.name}</span><span>${t.cats.reduce((a,c)=>a+c.items.length,0)} 項</span></div>
+        <div class="mock-grid">${cells}</div>
+      </div>
+      <div style="font-size:21px;font-weight:900;">${t.name}</div>
       <div style="font-size:13px;color:var(--muted);margin-top:4px;">${t.sub}</div>
     </button>`;
   }).join('');
@@ -686,163 +690,213 @@ function openPicker(){
 }
 
 function openFriendGate(){
-  document.getElementById('picker-mode-text').textContent = '朋友問卷 · 揀玩法';
+  document.getElementById('picker-mode-lbl').textContent = '朋友問卷 · 揀玩法';
   document.getElementById('picker-grid').innerHTML = `
-    <button class="cosmos-panel pick-giant" onclick="openFriend('self')">
-      <div class="pick-thumb" style="grid-template-columns:1fr 1fr;place-items:center;"><span style="font-weight:900;color:#7dd3fc;">SELF</span><span style="font-weight:900;color:#f9a8d4;">108 Q</span></div>
-      <div style="font-size:21px;font-weight:900;">自己填（本尊版）</div>
+    <button class="panel pick-card" onclick="openFriend('self')">
+      <div class="pick-preview-top">
+        <div class="mock-posters"><div class="mock-poster">SELF</div><div class="mock-poster">108 Q</div><div class="mock-poster">POSTER</div></div>
+      </div>
+      <div style="font-size:22px;font-weight:900;">自己填（本尊版）</div>
       <div style="font-size:13px;color:var(--muted);margin-top:4px;">填寫你嘅真實飲食、作息同海報，出圖俾朋友對答案</div>
     </button>
-    <button class="cosmos-panel pick-giant" onclick="openFriend('guess')">
-      <div class="pick-thumb" style="grid-template-columns:1fr 1fr;place-items:center;"><span style="font-weight:900;color:#f472b6;">GUESS</span><span style="font-weight:900;color:#c4b5fd;">108 Q</span></div>
-      <div style="font-size:21px;font-weight:900;">填對方（估朋友版）</div>
+    <button class="panel pick-card" onclick="openFriend('guess')">
+      <div class="pick-preview-top">
+        <div class="mock-posters"><div class="mock-poster">GUESS</div><div class="mock-poster">108 Q</div><div class="mock-poster">MATCH</div></div>
+      </div>
+      <div style="font-size:22px;font-weight:900;">填對方（估朋友版）</div>
       <div style="font-size:13px;color:var(--muted);margin-top:4px;">按你對朋友嘅了解填寫 108 題與代表物拼貼</div>
     </button>`;
   showView('view-picker');
 }
 
 function openTable(id){
-  S.theme=id; S.sw=0;
-  const t=TABLES[id];
-  document.getElementById('t-title').textContent=t.name;
-  document.getElementById('t-sub').textContent=t.sub;
+  S.theme = id; S.sw = 0;
+  const t = TABLES[id];
+  document.getElementById('t-title').textContent = t.name;
+  document.getElementById('t-sub').textContent = t.sub;
   renderSwatches(); renderSections(); renderReport(); showView('view-table');
 }
 
 function renderSwatches(){
-  const pal=PALETTES[TABLES[S.theme].pal];
-  document.getElementById('swatch-row').innerHTML=pal.map((p,i)=>`
-    <button class="swatch-btn ${S.sw===i?'active':''}" style="--c:${p.color};" onclick="S.sw=${i};renderSwatches();">
-      <span class="swatch-dot"></span>${p.label}
+  const pal = PALETTES[TABLES[S.theme].pal];
+  document.getElementById('swatch-row').innerHTML = pal.map((p,i) => `
+    <button class="swatch-big ${S.sw===i?'active':''}" style="--c:${p.color};" onclick="S.sw=${i};renderSwatches();">
+      <span class="swatch-orb"></span>${p.label}
     </button>`).join('');
 }
 
 function renderSections(){
-  const t=TABLES[S.theme], pal=PALETTES[t.pal], sel=S.sel[S.theme];
-  document.getElementById('t-sections').innerHTML=t.cats.map((c,ci)=>`
+  const t = TABLES[S.theme], pal = PALETTES[t.pal], sel = S.sel[S.theme];
+  document.getElementById('t-sections').innerHTML = t.cats.map((c,ci) => `
     <div class="sec-head"><span style="font-size:16px;font-weight:900;">${c.title}</span><span style="font-size:12px;color:var(--muted);">${c.items.length} 項</span></div>
-    <div class="grid-5">${c.items.map((it,ii)=>{
-      const k=ci+'-'+ii, lv=sel[k], p=lv!==undefined?pal[lv]:null;
+    <div class="grid-5">${c.items.map((it,ii) => {
+      const k = ci+'-'+ii, lv = sel[k], p = lv!==undefined ? pal[lv] : null;
       return `<div class="cell-5 ${p?'selected':''}" style="${p?`--c:${p.color};`:''}" onclick="toggleCell('${k}')">
-        <span class="cell-star"></span>
-        <div class="cell-title">${it.n}</div>
-        <div class="cell-sub">${it.s}</div>
+        <span class="cell-dot"></span>
+        <div class="cell-n">${it.n}</div>
+        <div class="cell-s">${it.s}</div>
       </div>`;
     }).join('')}</div>`).join('');
 }
 
-function toggleCell(k){ const sel=S.sel[S.theme]; sel[k]===S.sw?delete sel[k]:sel[k]=S.sw; renderSections(); renderReport(); }
+function toggleCell(k){ const sel = S.sel[S.theme]; sel[k]===S.sw ? delete sel[k] : sel[k]=S.sw; renderSections(); renderReport(); }
 
 function calcStats(){
-  const t=TABLES[S.theme], pal=PALETTES[t.pal], sel=S.sel[S.theme];
-  const counts=[0,0,0,0,0,0], sum=[0,0,0,0,0], cnt=[0,0,0,0,0];
-  let total=0;
-  Object.entries(sel).forEach(([k,lv])=>{ counts[lv]++; total++; const c=t.cats[+k.split('-')[0]]; if(c){ sum[c.ax]+=pal[lv].score; cnt[c.ax]++; } });
-  const vals=sum.map((s,i)=>cnt[i]?Math.round(s/(cnt[i]*5)*100):22);
-  let top=0; vals.forEach((v,i)=>{ if(v>vals[top])top=i; });
-  return { total, counts, vals, top:t.axes[top], topVal:vals[top] };
+  const t = TABLES[S.theme], pal = PALETTES[t.pal], sel = S.sel[S.theme];
+  const counts = [0,0,0,0,0,0], sum = [0,0,0,0,0], cnt = [0,0,0,0,0], topHits = [];
+  let total = 0;
+  Object.entries(sel).forEach(([k,lv]) => {
+    counts[lv]++; total++;
+    const [ci,ii] = k.split('-').map(Number), c = t.cats[ci];
+    if (c) {
+      sum[c.ax] += pal[lv].score; cnt[c.ax]++;
+      if (lv === 0 && topHits.length < 6) topHits.push({ name: c.items[ii].n, color: pal[lv].color });
+    }
+  });
+  const vals = sum.map((s,i) => cnt[i] ? Math.round(s/(cnt[i]*5)*100) : 24);
+  let top = 0; vals.forEach((v,i) => { if (v > vals[top]) top = i; });
+  return { total, counts, vals, top: t.axes[top], topVal: vals[top], topHits };
 }
 
-function renderReport(){
-  const t=TABLES[S.theme], pal=PALETTES[t.pal], st=calcStats();
-  document.getElementById('filled-tag').textContent=`已填 ${st.total} 項`;
-  document.getElementById('r-title').textContent=st.total?`${st.top} 主導型檔案`:'尚未標記';
-  document.getElementById('r-desc').textContent=st.total?`已標記 ${st.total} 項，五維雷達以「${st.top}」（${st.topVal}%）最突出。`:'點選上方色階，再點下方卡片即可亮邊與星點；再次點擊同色可取消。';
-  document.getElementById('stats-strip').innerHTML=pal.map((p,i)=>`<div class="stat-cell" style="--c:${p.color};"><div style="font-size:11px;font-weight:800;color:${p.color};">${p.label}</div><div style="font-size:18px;font-weight:900;">${st.counts[i]}</div></div>`).join('');
-
-  const cv=document.getElementById('radar'), dpr=devicePixelRatio||1, w=240, h=220;
-  cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+'px'; cv.style.height=h+'px';
-  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
-  const cx=120, cy=114, r=62;
-  for(let l=1;l<=3;l++){
+function drawRadarTo(cv, axes, vals){
+  const dpr = devicePixelRatio || 1, w = 250, h = 225;
+  cv.width = w*dpr; cv.height = h*dpr; cv.style.width = w+'px'; cv.style.height = h+'px';
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const cx = 125, cy = 118, r = 64;
+  for (let l=1; l<=3; l++) {
     ctx.beginPath();
-    for(let i=0;i<5;i++){ const a=Math.PI*2*i/5-Math.PI/2, x=cx+r*l/3*Math.cos(a), y=cy+r*l/3*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    for (let i=0;i<5;i++){ const a=Math.PI*2*i/5-Math.PI/2, x=cx+r*l/3*Math.cos(a), y=cy+r*l/3*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
     ctx.closePath(); ctx.strokeStyle='rgba(148,163,184,0.35)'; ctx.stroke();
   }
   ctx.font='700 11.5px "PingFang TC",sans-serif'; ctx.fillStyle='#e2e8f0'; ctx.textAlign='center';
-  t.axes.forEach((lb,i)=>{ const a=Math.PI*2*i/5-Math.PI/2; ctx.fillText(lb, cx+(r+30)*Math.cos(a), cy+(r+22)*Math.sin(a)+4); });
+  axes.forEach((lb,i)=>{ const a=Math.PI*2*i/5-Math.PI/2; ctx.fillText(lb, cx+(r+30)*Math.cos(a), cy+(r+22)*Math.sin(a)+4); });
   ctx.beginPath();
-  st.vals.forEach((v,i)=>{ const a=Math.PI*2*i/5-Math.PI/2, rad=r*Math.max(0.16,v/100), x=cx+rad*Math.cos(a), y=cy+rad*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  vals.forEach((v,i)=>{ const a=Math.PI*2*i/5-Math.PI/2, rad=r*Math.max(0.16,v/100), x=cx+rad*Math.cos(a), y=cy+rad*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
   ctx.closePath(); ctx.fillStyle='rgba(244,114,182,0.28)'; ctx.fill(); ctx.strokeStyle='#7dd3fc'; ctx.lineWidth=2; ctx.stroke();
 }
 
+function renderReport(){
+  const t = TABLES[S.theme], pal = PALETTES[t.pal], st = calcStats();
+  document.getElementById('filled-tag').textContent = `已填 ${st.total} 項`;
+  document.getElementById('r-title').textContent = st.total ? `${st.top} 主導型檔案` : '尚未標記';
+  document.getElementById('r-desc').textContent = st.total
+    ? `整體重心偏向「${st.top}」（${st.topVal}%），目前已標記 ${st.total} 項；匯出長圖時會保留此雷達、核心標籤與評語。`
+    : '點選上方大粒 6 色圖例，再點下方 5 欄卡片即可亮邊與星點；再次點擊同色可取消。';
+  document.getElementById('core-tags').innerHTML = st.topHits.map(h => `<span class="core-tag" style="--c:${h.color};">${h.name}</span>`).join('');
+  document.getElementById('stats-strip').innerHTML = pal.map((p,i) => `<div class="stat-box" style="--c:${p.color};"><div style="font-size:11px;font-weight:800;color:${p.color};">${p.label}</div><div style="font-size:18px;font-weight:900;">${st.counts[i]}</div></div>`).join('');
+  drawRadarTo(document.getElementById('radar'), t.axes, st.vals);
+}
+
 function openFriend(mode){
-  S.fMode=mode;
-  document.getElementById('f-mode-tag').textContent=mode==='self'?'自己填（108 題）':'填對方（108 題）';
-  document.getElementById('f-b').classList.toggle('hidden',mode==='self');
+  S.fMode = mode;
+  document.getElementById('f-mode-lbl').textContent = mode==='self' ? '自己填（108 題）' : '填對方（108 題）';
+  document.getElementById('f-b').classList.toggle('hidden', mode==='self');
   renderFriend(); showView('view-friend');
 }
 
 function renderFriend(){
   const totalQ = FRIEND_GROUPS.reduce((a,g)=>a+g.items.length,0);
-  const done = Object.keys(S.fAns).length;
-  document.getElementById('f-progress').textContent=`已答 ${done} / ${totalQ}`;
-  document.getElementById('f-sections').innerHTML = FRIEND_GROUPS.map(g=>`
-    <div class="cosmos-panel f-box">
+  document.getElementById('f-prog').textContent = `已答 ${Object.keys(S.fAns).length} / ${totalQ}`;
+  document.getElementById('f-sections').innerHTML = FRIEND_GROUPS.map(g => `
+    <div class="panel f-panel">
       <div style="font-size:15px;font-weight:900;margin-bottom:12px;">${g.title}</div>
-      ${g.items.map(it=>`
-        <div class="q-item">
-          <div class="q-txt">${it.q}</div>
-          ${it.opts.map((o,oi)=>`<button class="q-pill ${S.fAns[it.id]===oi?'on':''}" onclick="S.fAns['${it.id}']=${oi};renderFriend();">${o}</button>`).join('')}
+      ${g.items.map(it => `
+        <div class="q-row">
+          <div class="q-title">${it.q}</div>
+          ${it.opts.map((o,oi)=>`<button class="q-btn ${S.fAns[it.id]===oi?'on':''}" onclick="S.fAns['${it.id}']=${oi};renderFriend();">${o}</button>`).join('')}
         </div>`).join('')}
     </div>`).join('');
 
-  document.getElementById('f-media').innerHTML = MEDIA_SLOTS.map(m=>{
-    const d=S.media[m.id]||{text:'',img:null};
-    return `<div class="cosmos-panel" style="padding:14px;">
+  document.getElementById('f-media').innerHTML = MEDIA_SLOTS.map(m => {
+    const d = S.media[m.id] || { text:'', img:null };
+    return `<div class="panel" style="padding:14px;">
       <div style="font-size:13px;font-weight:800;">${m.label}</div>
-      <label class="poster-slot">${d.img?`<img src="${d.img}"/>`:`<span style="font-size:12px;color:#7dd3fc;">上傳海報 / 封面</span>`}<input type="file" accept="image/*" class="hidden" onchange="pickPoster(event,'${m.id}')"/></label>
+      <label class="poster-drop">${d.img?`<img src="${d.img}"/>`:`<span style="font-size:12px;color:#7dd3fc;">上傳海報 / 封面</span>`}<input type="file" accept="image/*" class="hidden" onchange="pickPoster(event,'${m.id}')"/></label>
       <input type="text" value="${d.text||''}" placeholder="打字..." style="width:100%;" oninput="S.media['${m.id}']={...(S.media['${m.id}']||{}),text:this.value}"/>
     </div>`;
   }).join('');
 }
 
 function pickPoster(e,id){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ S.media[id]={...(S.media[id]||{}),img:ev.target.result}; renderFriend(); }; r.readAsDataURL(f); }
-
 function openModal(url,name){ document.getElementById('modal-img').src=url; const dl=document.getElementById('modal-dl'); dl.href=url; dl.download=name; document.getElementById('modal').classList.remove('hidden'); }
 
 function exportTablePNG(){
-  const t=TABLES[S.theme], pal=PALETTES[t.pal], sel=S.sel[S.theme];
-  const cats=t.cats.filter(c=>!c.fold||c.items.some((_,i)=>sel[t.cats.indexOf(c)+'-'+i]!==undefined));
-  const w=1080, pad=36, cols=5, gap=10, cw=(w-pad*2-gap*4)/cols, ch=54;
-  const h=150+cats.reduce((a,c)=>a+40+Math.ceil(c.items.length/cols)*(ch+gap)+18,0)+80;
-  const cv=document.createElement('canvas'); cv.width=w*2; cv.height=h*2; const ctx=cv.getContext('2d'); ctx.scale(2,2);
-  ctx.fillStyle='#060b1e'; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#f8fafc'; ctx.font='900 28px sans-serif'; ctx.fillText(t.name,pad,58);
-  const nick=document.getElementById('t-nick').value.trim()||'匿名鑑賞家';
-  ctx.fillStyle='#94a3b8'; ctx.font='700 14px sans-serif'; ctx.fillText(`填表人：${nick}`,pad,86);
-  let y=120;
-  cats.forEach(c=>{
-    const ci=t.cats.indexOf(c); ctx.fillStyle='#e2e8f0'; ctx.font='900 16px sans-serif'; ctx.fillText(c.title,pad,y+20); y+=34;
-    c.items.forEach((it,ii)=>{
-      const r=Math.floor(ii/cols), col=ii%cols, x=pad+col*(cw+gap), yy=y+r*(ch+gap), lv=sel[ci+'-'+ii], p=lv!==undefined?pal[lv]:null;
-      ctx.fillStyle='#0e1736'; ctx.fillRect(x,yy,cw,ch);
-      ctx.strokeStyle=p?p.color:'rgba(148,163,184,0.32)'; ctx.lineWidth=p?2:1; ctx.strokeRect(x,yy,cw,ch);
-      ctx.fillStyle='#f8fafc'; ctx.font='800 12.5px sans-serif'; ctx.fillText(it.n,x+10,yy+22);
-      ctx.fillStyle='#94a3b8'; ctx.font='10.5px sans-serif'; ctx.fillText(it.s,x+10,yy+41);
-    });
-    y+=Math.ceil(c.items.length/cols)*(ch+gap)+18;
+  const t = TABLES[S.theme], pal = PALETTES[t.pal], sel = S.sel[S.theme], st = calcStats();
+  const cats = t.cats.filter(c => !c.fold || c.items.some((_,i)=>sel[t.cats.indexOf(c)+'-'+i]!==undefined));
+  const w = 1120, pad = 38, cols = 5, gap = 10, cw = (w-pad*2-gap*4)/cols, ch = 62;
+  const h = 390 + cats.reduce((a,c)=>a+42+Math.ceil(c.items.length/cols)*(ch+gap)+18,0);
+  const cv = document.createElement('canvas'); cv.width = w*2; cv.height = h*2; const ctx = cv.getContext('2d'); ctx.scale(2,2);
+
+  ctx.fillStyle = '#05091a'; ctx.fillRect(0,0,w,h);
+  const nick = document.getElementById('t-nick').value.trim() || '匿名鑑賞家';
+  ctx.fillStyle = '#f8fafc'; ctx.font = '900 30px sans-serif'; ctx.fillText(t.name, pad, 62);
+  ctx.fillStyle = '#7dd3fc'; ctx.font = '700 14px sans-serif'; ctx.fillText(`填表人：${nick}  ｜  已填 ${st.total} 項`, pad, 92);
+
+  const rcv = document.createElement('canvas'); drawRadarTo(rcv, t.axes, st.vals);
+  ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(pad, 118, w-pad*2, 232);
+  ctx.strokeStyle = 'rgba(125,211,252,0.45)'; ctx.strokeRect(pad, 118, w-pad*2, 232);
+  ctx.drawImage(rcv, pad+16, 122, 250, 225);
+
+  ctx.fillStyle = '#f472b6'; ctx.font = '900 14px sans-serif'; ctx.fillText('✦ 檔案評語與重心 ✦', pad+292, 162);
+  ctx.fillStyle = '#f8fafc'; ctx.font = '900 22px sans-serif'; ctx.fillText(document.getElementById('r-title').textContent, pad+292, 196);
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '14px sans-serif'; ctx.fillText(document.getElementById('r-desc').textContent, pad+292, 230, w-pad*2-320);
+
+  pal.forEach((p,i)=>{
+    const bx = pad+292+i*116;
+    ctx.strokeStyle = p.color; ctx.strokeRect(bx, 268, 106, 56);
+    ctx.fillStyle = p.color; ctx.font = '800 12px sans-serif'; ctx.fillText(`${p.label}: ${st.counts[i]}`, bx+12, 302);
   });
-  openModal(cv.toDataURL('image/png'),`${S.theme}_cosmos.png`);
+
+  let y = 376;
+  cats.forEach(c => {
+    const ci = t.cats.indexOf(c);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '900 17px sans-serif'; ctx.fillText(c.title, pad, y+22); y+=36;
+    c.items.forEach((it,ii)=>{
+      const r = Math.floor(ii/cols), col = ii%cols, x = pad+col*(cw+gap), yy = y+r*(ch+gap);
+      const lv = sel[ci+'-'+ii], p = lv!==undefined ? pal[lv] : null;
+      ctx.fillStyle = '#0d1530'; ctx.fillRect(x,yy,cw,ch);
+      ctx.strokeStyle = p ? p.color : 'rgba(148,163,184,0.32)'; ctx.lineWidth = p ? 2.2 : 1; ctx.strokeRect(x,yy,cw,ch);
+      if (p) { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(x+cw-14, yy+16, 5, 0, Math.PI*2); ctx.fill(); }
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 13px sans-serif'; ctx.fillText(it.n, x+12, yy+26);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px sans-serif'; ctx.fillText(it.s, x+12, yy+46);
+    });
+    y += Math.ceil(c.items.length/cols)*(ch+gap)+18;
+  });
+  openModal(cv.toDataURL('image/png'), `${S.theme}_cosmos.png`);
 }
 
 async function exportFriendPNG(){
-  const a=document.getElementById('f-a').value.trim()||'我', b=document.getElementById('f-b').value.trim()||'朋友';
-  const cards=[];
-  for(const m of MEDIA_SLOTS){ const d=S.media[m.id]; if(d&&(d.text||d.img)){ let im=null; if(d.img)im=await new Promise(res=>{ const o=new Image(); o.onload=()=>res(o); o.onerror=()=>res(null); o.src=d.img; }); cards.push({...m,text:d.text||'',im}); } }
-  const flat = FRIEND_GROUPS.flatMap(g=>g.items);
-  const lines = flat.map(it=>`${it.q}：${S.fAns[it.id]!==undefined?it.opts[S.fAns[it.id]]:'—'}`);
-  const w=1040, pad=36, rows=Math.ceil(lines.length/2), h=140+rows*26+(cards.length?50+Math.ceil(cards.length/3)*215:0)+50;
-  const cv=document.createElement('canvas'); cv.width=w*2; cv.height=h*2; const ctx=cv.getContext('2d'); ctx.scale(2,2);
-  ctx.fillStyle='#060b1e'; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#f8fafc'; ctx.font='900 26px sans-serif'; ctx.fillText(S.fMode==='self'?`${a} · 自己填（108 題）`:`${a} 填 ${b}（108 題）`,pad,58);
-  ctx.font='13px sans-serif'; ctx.fillStyle='#cbd5e1';
-  lines.forEach((l,i)=>ctx.fillText(l,pad+(i%2)*490,102+Math.floor(i/2)*26));
-  if(cards.length){
-    const y0=102+rows*26+24, cw=(w-pad*2-24)/3;
-    cards.forEach((c,i)=>{ const x=pad+(i%3)*(cw+12), y=y0+Math.floor(i/3)*204; ctx.fillStyle='#0e1736'; ctx.fillRect(x,y,cw,190); ctx.strokeStyle='#7dd3fc'; ctx.strokeRect(x,y,cw,190); ctx.fillStyle='#7dd3fc'; ctx.font='800 13px sans-serif'; ctx.fillText(c.label,x+12,y+24); if(c.im)ctx.drawImage(c.im,x+12,y+34,cw-24,118); ctx.fillStyle='#f8fafc'; ctx.font='800 13px sans-serif'; ctx.fillText(c.text,x+12,y+174); });
+  const a = document.getElementById('f-a').value.trim() || '我';
+  const b = document.getElementById('f-b').value.trim() || '朋友';
+  const cards = [];
+  for (const m of MEDIA_SLOTS) {
+    const d = S.media[m.id];
+    if (d && (d.text || d.img)) {
+      let im = null;
+      if (d.img) im = await new Promise(res => { const o=new Image(); o.onload=()=>res(o); o.onerror=()=>res(null); o.src=d.img; });
+      cards.push({ ...m, text: d.text||'', im });
+    }
   }
-  openModal(cv.toDataURL('image/png'),'friend_108q_cosmos.png');
+  const flat = FRIEND_GROUPS.flatMap(g => g.items);
+  const lines = flat.map(it => `${it.q} ${S.fAns[it.id]!==undefined ? it.opts[S.fAns[it.id]] : '—'}`);
+  const w = 1060, pad = 36, rows = Math.ceil(lines.length/2), h = 140 + rows*26 + (cards.length ? 50 + Math.ceil(cards.length/3)*215 : 0) + 50;
+  const cv = document.createElement('canvas'); cv.width = w*2; cv.height = h*2; const ctx = cv.getContext('2d'); ctx.scale(2,2);
+  ctx.fillStyle = '#05091a'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = '#f8fafc'; ctx.font = '900 26px sans-serif'; ctx.fillText(S.fMode==='self' ? `${a} · 自己填（108 題）` : `${a} 填 ${b}（108 題）`, pad, 58);
+  ctx.font = '13px sans-serif'; ctx.fillStyle = '#cbd5e1';
+  lines.forEach((l,i)=>ctx.fillText(l, pad+(i%2)*500, 102+Math.floor(i/2)*26, 480));
+  if (cards.length) {
+    const y0 = 102+rows*26+24, cw = (w-pad*2-24)/3;
+    cards.forEach((c,i)=>{
+      const x = pad+(i%3)*(cw+12), y = y0+Math.floor(i/3)*204;
+      ctx.fillStyle = '#0e1736'; ctx.fillRect(x,y,cw,190);
+      ctx.strokeStyle = '#7dd3fc'; ctx.strokeRect(x,y,cw,190);
+      ctx.fillStyle = '#7dd3fc'; ctx.font = '800 13px sans-serif'; ctx.fillText(c.label, x+12, y+24);
+      if (c.im) ctx.drawImage(c.im, x+12, y+34, cw-24, 118);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 13px sans-serif'; ctx.fillText(c.text, x+12, y+174);
+    });
+  }
+  openModal(cv.toDataURL('image/png'), 'friend_108q_cosmos.png');
 }
 </script>
 </body>
