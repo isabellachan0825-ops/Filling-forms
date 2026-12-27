@@ -7,13 +7,13 @@
   <style>
     :root {
       --bg-img: url("IMG_7190.jpeg");
-      --glass: rgba(240, 249, 255, 0.72);
-      --glass-strong: rgba(244, 250, 255, 0.88);
+      --glass: rgba(240, 249, 255, 0.56);
+      --glass-strong: rgba(244, 250, 255, 0.78);
       --edge: rgba(255, 255, 255, 0.92);
       --ink: #0c2d48;
-      --muted: #355f80;
+      --muted: #275375;
       --accent: #0284c7;
-      --tint-overlay: rgba(214, 239, 255, 0.24);
+      --tint-overlay: rgba(214, 239, 255, 0.16);
     }
 
     * {
@@ -32,13 +32,12 @@
 
     .hidden { display: none !important; }
 
-    /* 分區實景底圖 + 日系通透光膜 */
     .scene-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       background-image:
-        linear-gradient(180deg, rgba(255,255,255,0.22) 0%, var(--tint-overlay) 55%, rgba(186,230,253,0.34) 100%),
+        linear-gradient(180deg, rgba(255,255,255,0.16) 0%, var(--tint-overlay) 55%, rgba(186,230,253,0.24) 100%),
         var(--bg-img);
       background-size: cover;
       background-position: center;
@@ -53,14 +52,13 @@
       pointer-events: none;
     }
 
-    /* 頂部固定調色盤 */
     #sticky-palette {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 9999;
       background: var(--glass-strong);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
       border-bottom: 1.5px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 10px 28px rgba(12, 74, 110, 0.14);
     }
@@ -92,7 +90,9 @@
       background: var(--sw-bg);
       color: var(--sw-fg);
       border: 2px solid var(--sw-bd);
-      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 16px;
       padding: 10px 8px;
       font-size: 13.5px;
       font-weight: 900;
@@ -102,7 +102,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 12px rgba(12, 74, 110, 0.12);
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.9), 0 4px 14px rgba(12, 74, 110, 0.12);
       transition: transform 0.13s ease, box-shadow 0.15s ease;
     }
     .swatch-big.active {
@@ -124,13 +124,13 @@
     .panel {
       position: relative;
       background: var(--glass);
-      backdrop-filter: blur(15px) saturate(130%);
-      -webkit-backdrop-filter: blur(15px) saturate(130%);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
       border: 1.5px solid var(--edge);
       border-radius: 26px;
       box-shadow:
         inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-        0 14px 36px rgba(12, 74, 110, 0.15);
+        0 14px 36px rgba(12, 74, 110, 0.14);
       overflow: hidden;
     }
 
@@ -156,7 +156,7 @@
       font-weight: 900;
       letter-spacing: 0.12em;
       color: #0369a1;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.85);
       border: 1px solid rgba(125, 211, 252, 0.9);
       margin-bottom: 10px;
     }
@@ -211,29 +211,44 @@
     .card-pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
     .card-pill {
       font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(125, 211, 252, 0.78); color: #0c3b61;
+      background: rgba(255, 255, 255, 0.84); border: 1px solid rgba(125, 211, 252, 0.78); color: #0c3b61;
     }
 
     .pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
     @media (max-width: 780px) { .pick-grid { grid-template-columns: 1fr; } }
-    .pick-card { padding: 20px; text-align: left; cursor: pointer; transition: transform 0.18s ease; }
+    .pick-card { padding: 18px; text-align: left; cursor: pointer; transition: transform 0.18s ease; }
     .pick-card:hover { transform: translateY(-4px); }
-    .pick-preview-top {
-      background: rgba(255, 255, 255, 0.76); border: 1px solid rgba(125, 211, 252, 0.72);
-      border-radius: 16px; padding: 12px; margin-bottom: 14px;
+
+    .pick-art-thumb {
+      position: relative;
+      height: 146px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      margin-bottom: 14px;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.85), 0 8px 20px rgba(12,74,110,0.14);
     }
-    .mock-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 800; }
-    .mock-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .mock-cell {
-      height: 34px; border-radius: 8px; padding: 5px;
-      background: var(--mc-bg); border: 1.5px solid var(--mc-bd);
-      display: flex; flex-direction: column; justify-content: space-between;
+    .pick-art-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
-    .mock-line { height: 4px; width: 70%; border-radius: 999px; background: var(--mc-fg); opacity: 0.75; }
+    .pick-art-tag {
+      position: absolute;
+      left: 12px; bottom: 10px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.92);
+      font-size: 11.5px; font-weight: 900; color: #082f49;
+    }
+
     .mock-posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .mock-poster {
       height: 84px; border-radius: 12px; padding: 9px;
-      background: linear-gradient(160deg, rgba(255,255,255,0.92), rgba(186,230,253,0.86));
+      background: linear-gradient(160deg, rgba(255,255,255,0.86), rgba(186,230,253,0.72));
       border: 1.5px solid #ffffff;
       display: flex; flex-direction: column; justify-content: flex-end;
       font-size: 10.5px; font-weight: 900; color: #0c3b61;
@@ -245,18 +260,18 @@
     }
     @media (max-width: 840px) { .report-grid { grid-template-columns: 1fr; } }
     .radar-frame {
-      background: rgba(255, 255, 255, 0.82); border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.72); border: 1.5px solid #ffffff;
       border-radius: 20px; padding: 12px; display: grid; place-items: center;
     }
     .eval-layers {
       display: grid; gap: 7px; margin-top: 10px; padding: 12px 14px;
-      border-radius: 15px; background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(125, 211, 252, 0.65);
+      border-radius: 15px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(125, 211, 252, 0.65);
     }
     .eval-line { font-size: 13px; color: #163a57; line-height: 1.55; }
     .eval-line strong { color: #0369a1; font-weight: 900; }
     .eval-quote {
       margin-top: 4px; padding-top: 8px; border-top: 1px dashed rgba(14, 116, 144, 0.28);
-      font-size: 13px; font-weight: 800; color: #6d28d9;
+      font-size: 13px; font-weight: 800; color: #5b21b6;
     }
     .core-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
     .core-tag {
@@ -267,13 +282,16 @@
     @media (max-width: 640px) { .stats-6 { grid-template-columns: repeat(3, 1fr); } }
     .stat-box {
       background: var(--bg); color: var(--fg); border: 2px solid var(--bd);
+      backdrop-filter: blur(8px);
       border-radius: 14px; padding: 9px 6px; text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85);
     }
 
     .sec-head {
       display: flex; justify-content: space-between; align-items: center;
       margin: 26px 0 12px; padding: 11px 16px; border-radius: 16px;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
       border: 1.5px solid #ffffff;
       box-shadow: 0 6px 18px rgba(12, 74, 110, 0.08);
     }
@@ -283,13 +301,15 @@
 
     .cell-5 {
       position: relative; min-height: 82px;
-      background: var(--cell-bg, rgba(255, 255, 255, 0.88));
+      background: var(--cell-bg, rgba(255, 255, 255, 0.76));
       color: var(--cell-fg, #0c2d48);
-      border: 2px solid var(--cell-bd, rgba(255, 255, 255, 0.96));
-      border-radius: 17px; padding: 13px 14px;
+      border: 1.8px solid var(--cell-bd, rgba(255, 255, 255, 0.96));
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      border-radius: 18px; padding: 13px 14px;
       cursor: pointer; user-select: none;
       display: flex; flex-direction: column; justify-content: center;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 14px rgba(12, 74, 110, 0.08);
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.92), 0 4px 14px rgba(12, 74, 110, 0.08);
       transition: transform 0.11s ease, box-shadow 0.15s ease;
     }
     .cell-5:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(2, 132, 199, 0.18); }
@@ -306,12 +326,12 @@
     .f-panel { padding: 24px; margin-bottom: 18px; }
     .q-row {
       padding: 12px 14px; border-radius: 16px;
-      background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(125, 211, 252, 0.65);
+      background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(125, 211, 252, 0.65);
       margin-bottom: 11px;
     }
     .q-title { font-size: 14px; font-weight: 800; color: #0c2d48; margin-bottom: 8px; line-height: 1.45; }
     .q-btn {
-      background: rgba(255, 255, 255, 0.92); border: 1.5px solid rgba(125, 211, 252, 0.8);
+      background: rgba(255, 255, 255, 0.86); border: 1.5px solid rgba(125, 211, 252, 0.8);
       color: #163a57; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 700;
       cursor: pointer; margin: 3px 6px 0 0; transition: all 0.13s ease;
     }
@@ -322,19 +342,19 @@
       box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
     }
     .poster-drop {
-      height: 140px; border-radius: 15px; background: rgba(255,255,255,0.78);
+      height: 140px; border-radius: 15px; background: rgba(255,255,255,0.74);
       border: 1.5px dashed rgba(2, 132, 199, 0.55); display: grid; place-items: center; overflow: hidden; cursor: pointer; margin: 8px 0;
     }
     .poster-drop img { width: 100%; height: 100%; object-fit: cover; }
 
     input[type="text"] {
-      background: rgba(255, 255, 255, 0.92); border: 1.5px solid rgba(125, 211, 252, 0.9);
+      background: rgba(255, 255, 255, 0.88); border: 1.5px solid rgba(125, 211, 252, 0.9);
       color: #0c2d48; border-radius: 999px; padding: 10px 18px; font-size: 13.5px; outline: none;
     }
     input[type="text"]:focus { border-color: #0284c7; }
 
     .btn-nav {
-      background: rgba(255, 255, 255, 0.9); border: 1.5px solid rgba(125, 211, 252, 0.85);
+      background: rgba(255, 255, 255, 0.88); border: 1.5px solid rgba(125, 211, 252, 0.85);
       color: #0c2d48; border-radius: 999px; padding: 8px 15px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .btn-nav:hover { border-color: #0284c7; color: #0369a1; }
@@ -385,7 +405,7 @@
   <main id="page" class="page">
     <div class="meta-bar">
       <span id="scene-lbl">LOBBY · IMG_7190</span>
-      <span>2026.12.26</span>
+      <span>2026.12.27</span>
     </div>
 
     <section id="view-lobby">
@@ -502,7 +522,6 @@
   </div>
 
 <script>
-/* 輕微水光粒子（唔干擾實景插畫） */
 (() => {
   const cv = document.getElementById('shimmer-canvas'), ctx = cv.getContext('2d');
   const pts = Array.from({ length: 24 }, () => ({
@@ -530,23 +549,23 @@
   loop();
 })();
 
-/* 清透日系色票（保留黑白分界：天雷實心炭黑、唔嬲霧白、絕交純黑雙框） */
+/* 清透啫喱色票：唔嬲用純白、冇死黑壓迫感 */
 const PALETTES = {
   std: [
-    { label:'狂熱', bg:'#ffe4e6', fg:'#9f1239', bd:'#fb7185', ring:'#e11d48', badgeBg:'#e11d48', badgeFg:'#ffffff', score:5 },
-    { label:'喜歡', bg:'#fef3c7', fg:'#92400e', bd:'#fbbf24', ring:'#d97706', badgeBg:'#d97706', badgeFg:'#ffffff', score:4 },
-    { label:'接受', bg:'#dcfce7', fg:'#166534', bd:'#4ade80', ring:'#16a34a', badgeBg:'#16a34a', badgeFg:'#ffffff', score:3 },
-    { label:'無感', bg:'#e0f2fe', fg:'#075985', bd:'#38bdf8', ring:'#0284c7', badgeBg:'#0284c7', badgeFg:'#ffffff', score:2 },
-    { label:'避雷', bg:'#f3e8ff', fg:'#6b21a8', bd:'#c084fc', ring:'#9333ea', badgeBg:'#9333ea', badgeFg:'#ffffff', score:1 },
-    { label:'天雷', bg:'#18181b', fg:'#fafafa', bd:'#f472b6', ring:'#18181b', badgeBg:'#f472b6', badgeFg:'#18181b', sub:'#d4d4d8', score:0 }
+    { label:'狂熱', bg:'rgba(255, 182, 193, 0.56)', fg:'#881337', bd:'rgba(255,255,255,0.95)', ring:'#fb7185', badgeBg:'rgba(225,29,72,0.85)', badgeFg:'#ffffff', score:5 },
+    { label:'喜歡', bg:'rgba(254, 240, 138, 0.58)', fg:'#78350f', bd:'rgba(255,255,255,0.95)', ring:'#f59e0b', badgeBg:'rgba(217,119,6,0.86)', badgeFg:'#ffffff', score:4 },
+    { label:'接受', bg:'rgba(167, 243, 208, 0.56)', fg:'#065f46', bd:'rgba(255,255,255,0.95)', ring:'#34d399', badgeBg:'rgba(5,150,105,0.86)', badgeFg:'#ffffff', score:3 },
+    { label:'無感', bg:'rgba(186, 230, 253, 0.58)', fg:'#075985', bd:'rgba(255,255,255,0.95)', ring:'#38bdf8', badgeBg:'rgba(2,132,199,0.86)', badgeFg:'#ffffff', score:2 },
+    { label:'避雷', bg:'rgba(233, 213, 255, 0.58)', fg:'#5b21b6', bd:'rgba(255,255,255,0.95)', ring:'#c084fc', badgeBg:'rgba(124,58,237,0.86)', badgeFg:'#ffffff', score:1 },
+    { label:'天雷', bg:'rgba(76, 29, 149, 0.72)', fg:'#f5f3ff', bd:'rgba(244, 114, 182, 0.92)', ring:'#a855f7', badgeBg:'rgba(244,114,182,0.92)', badgeFg:'#3b0764', sub:'#e9d5ff', score:0 }
   ],
   anger: [
-    { label:'唔嬲', bg:'#f8fafc', fg:'#475569', bd:'#cbd5e1', ring:'#94a3b8', badgeBg:'#cbd5e1', badgeFg:'#334155', score:0 },
-    { label:'少少', bg:'#fef9c3', fg:'#854d0e', bd:'#facc15', ring:'#eab308', badgeBg:'#eab308', badgeFg:'#ffffff', score:1 },
-    { label:'黑面', bg:'#ffedd5', fg:'#9a3412', bd:'#fb923c', ring:'#ea580c', badgeBg:'#ea580c', badgeFg:'#ffffff', score:2 },
-    { label:'幾嬲', bg:'#fee2e2', fg:'#991b1b', bd:'#f87171', ring:'#dc2626', badgeBg:'#dc2626', badgeFg:'#ffffff', score:3 },
-    { label:'火滾', bg:'#991b1b', fg:'#ffffff', bd:'#fca5a5', ring:'#7f1d1d', badgeBg:'#fef2f2', badgeFg:'#991b1b', sub:'#fecaca', score:4 },
-    { label:'絕交', bg:'#09090b', fg:'#ffffff', bd:'#ffffff', ring:'#09090b', badgeBg:'#ffffff', badgeFg:'#09090b', sub:'#e4e4e7', score:5 }
+    { label:'唔嬲', bg:'rgba(255, 255, 255, 0.84)', fg:'#1e3a5f', bd:'rgba(255,255,255,0.98)', ring:'#7dd3fc', badgeBg:'rgba(125,211,252,0.45)', badgeFg:'#0c4a6e', score:0 },
+    { label:'少少', bg:'rgba(254, 249, 195, 0.64)', fg:'#854d0e', bd:'rgba(255,255,255,0.95)', ring:'#facc15', badgeBg:'rgba(202,138,4,0.86)', badgeFg:'#ffffff', score:1 },
+    { label:'黑面', bg:'rgba(254, 215, 170, 0.66)', fg:'#9a3412', bd:'rgba(255,255,255,0.95)', ring:'#fb923c', badgeBg:'rgba(234,88,12,0.88)', badgeFg:'#ffffff', score:2 },
+    { label:'幾嬲', bg:'rgba(254, 205, 211, 0.68)', fg:'#9f1239', bd:'rgba(255,255,255,0.95)', ring:'#fb7185', badgeBg:'rgba(225,29,72,0.88)', badgeFg:'#ffffff', score:3 },
+    { label:'火滾', bg:'rgba(190, 24, 93, 0.72)', fg:'#ffffff', bd:'rgba(255,255,255,0.92)', ring:'#f43f5e', badgeBg:'rgba(255,255,255,0.92)', badgeFg:'#9d174d', sub:'#ffe4e6', score:4 },
+    { label:'絕交', bg:'rgba(15, 23, 42, 0.78)', fg:'#f8fafc', bd:'rgba(255,255,255,0.96)', ring:'#38bdf8', badgeBg:'rgba(255,255,255,0.94)', badgeFg:'#0f172a', sub:'#cbd5e1', score:5 }
   ]
 };
 const mk = (arr) => arr.map(([n, s]) => ({ n, s }));
@@ -618,7 +637,7 @@ const TABLES = {
     ]
   },
   daily: {
-    name: '情侶日常情節表', sub: '150 項全量生活畫面 · 10 個日常分區，零重複', pal: 'std', bg: 'IMG_7192.jpeg',
+    name: '情侶日常情節表', sub: '150 項全量生活畫面 · 10 個日常分區，零重複', pal: 'std', bg: 'IMG_7191.jpeg',
     axes: ['居家黏膩', '飲食煙火', '約會漫遊', '貼心照顧', '默契儀式'],
     quotes: {
       '居家黏膩': '「最心動嘅浪漫唔喺遠方，而係同一張梳化度攤到唔願郁。」',
@@ -744,7 +763,7 @@ const TABLES = {
     ]
   },
   cp: {
-    name: 'CP 設定與關係表', sub: '150 項全量 CP 關係、張力名場面與職業反差 · 零重複', pal: 'std', bg: 'IMG_7193.jpeg',
+    name: 'CP 設定與關係表', sub: '150 項全量 CP 關係、張力名場面與職業反差 · 零重複', pal: 'std', bg: 'IMG_7202.jpeg',
     axes: ['宿命拉扯', '身份反差', '甜寵守護', '相愛相殺', '奇幻跨界'],
     quotes: {
       '宿命拉扯': '「十年重逢同暗戀試探最戳你，拉扯感越長越令人上頭。」',
@@ -807,7 +826,7 @@ const TABLES = {
     ]
   },
   angst: {
-    name: '虐心類型偏好表', sub: '150 項全量玻璃渣與刀子口味 · 10 區，零重複', pal: 'std', bg: 'IMG_7193.jpeg',
+    name: '虐心類型偏好表', sub: '150 項全量玻璃渣與刀子口味 · 10 區，零重複', pal: 'std', bg: 'IMG_7194.jpeg',
     axes: ['誤會遺憾', '生死離別', '身份背負', '暗戀執念', '虐後回甘'],
     quotes: {
       '誤會遺憾': '「錯過最後一面同未寄出嘅信最易令你破防，遺憾先係最長久嘅刀。」',
@@ -1002,7 +1021,7 @@ const MEDIA_SLOTS = [
   { id:'char', label:'最似嘅角色' }, { id:'animal', label:'動物塑' }, { id:'vibe', label:'諗起佢嘅畫面' }
 ];
 
-const STORAGE_KEY = 'azure_mirror_archive_v2';
+const STORAGE_KEY = 'azure_mirror_archive_v3';
 const S = { theme:'smut', sw:0, sel:{smut:{},daily:{},anger:{},cp:{},angst:{}}, nick:'', fMode:'guess', fA:'', fB:'', fAns:{}, media:{} };
 
 function saveState(){
@@ -1028,7 +1047,7 @@ function loadState(){
 }
 loadState();
 
-function setScene(img, label, tint = 'rgba(214, 239, 255, 0.24)'){
+function setScene(img, label, tint = 'rgba(214, 239, 255, 0.16)'){
   const bg = document.getElementById('scene-bg');
   bg.style.setProperty('--bg-img', `url("${img}")`);
   bg.style.setProperty('--tint-overlay', tint);
@@ -1052,15 +1071,11 @@ function openPicker(){
   setScene('IMG_7191.jpeg', 'PICKER · IMG_7191');
   document.getElementById('picker-mode-lbl').textContent = '選擇偏好填表';
   document.getElementById('picker-grid').innerHTML = Object.entries(TABLES).map(([id,t]) => {
-    const pal = PALETTES[t.pal];
-    const cells = Array.from({ length:10 }, (_,i) => {
-      const p = pal[i % pal.length];
-      return `<div class="mock-cell" style="--mc-bg:${p.bg};--mc-bd:${p.bd};--mc-fg:${p.fg};"><span class="mock-line"></span><span class="mock-line" style="width:45%;"></span></div>`;
-    }).join('');
+    const totalItems = t.cats.reduce((a,c)=>a+c.items.length,0);
     return `<button class="panel pick-card" onclick="openTable('${id}')">
-      <div class="pick-preview-top">
-        <div class="mock-head"><span>${t.name}</span><span>${t.cats.reduce((a,c)=>a+c.items.length,0)} 項</span></div>
-        <div class="mock-grid">${cells}</div>
+      <div class="pick-art-thumb">
+        <img src="${t.bg}" alt="${t.name}" />
+        <div class="pick-art-tag"><span>${t.bg}</span><span>${totalItems} 項</span></div>
       </div>
       <div style="font-size:21px;font-weight:900;color:#082f49;">${t.name}</div>
       <div style="font-size:13px;color:var(--muted);margin-top:4px;">${t.sub}</div>
@@ -1074,15 +1089,17 @@ function openFriendGate(){
   document.getElementById('picker-mode-lbl').textContent = '朋友問卷 · 揀玩法';
   document.getElementById('picker-grid').innerHTML = `
     <button class="panel pick-card" onclick="openFriend('self')">
-      <div class="pick-preview-top">
-        <div class="mock-posters"><div class="mock-poster">SELF</div><div class="mock-poster">108 Q</div><div class="mock-poster">POSTER</div></div>
+      <div class="pick-art-thumb">
+        <img src="IMG_7202.jpeg" alt="自己填" />
+        <div class="pick-art-tag"><span>SELF · 本尊版</span><span>108 題</span></div>
       </div>
       <div style="font-size:22px;font-weight:900;color:#082f49;">自己填（本尊版）</div>
       <div style="font-size:13px;color:var(--muted);margin-top:4px;">填寫你嘅真實飲食、作息同海報，出圖俾朋友對答案</div>
     </button>
     <button class="panel pick-card" onclick="openFriend('guess')">
-      <div class="pick-preview-top">
-        <div class="mock-posters"><div class="mock-poster">GUESS</div><div class="mock-poster">108 Q</div><div class="mock-poster">MATCH</div></div>
+      <div class="pick-art-thumb">
+        <img src="IMG_7194.jpeg" alt="填對方" />
+        <div class="pick-art-tag"><span>GUESS · 估朋友版</span><span>108 題</span></div>
       </div>
       <div style="font-size:22px;font-weight:900;color:#082f49;">填對方（估朋友版）</div>
       <div style="font-size:13px;color:var(--muted);margin-top:4px;">按你對朋友嘅了解填寫 108 題與代表物拼貼</div>
@@ -1235,6 +1252,17 @@ function loadImg(src){
   return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 }
 
+/* 全張鋪滿背景插畫（放大填滿，唔會得頂部一截＋純藍） */
+function drawCoverArt(ctx, im, w, h, alpha = 0.42){
+  if (!im) return;
+  const scale = Math.max(w / im.width, h / im.height);
+  const bw = im.width * scale, bh = im.height * scale;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(im, (w - bw) / 2, (h - bh) / 2, bw, bh);
+  ctx.restore();
+}
+
 async function exportTablePNG(){
   const t = TABLES[S.theme], pal = PALETTES[t.pal], sel = S.sel[S.theme], st = calcStats();
   const cats = t.cats.filter(c => !c.fold || c.items.some((_,i)=>sel[t.cats.indexOf(c)+'-'+i]!==undefined));
@@ -1245,15 +1273,17 @@ async function exportTablePNG(){
   const bg = ctx.createLinearGradient(0,0,0,h);
   bg.addColorStop(0,'#7cc4fa'); bg.addColorStop(0.5,'#e8f6ff'); bg.addColorStop(1,'#8bc6f2');
   ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
-  const banner = await loadImg('IMG_7193.jpeg');
-  if (banner) { ctx.globalAlpha = 0.22; ctx.drawImage(banner, 0, 0, w, 390); ctx.globalAlpha = 1; }
+  const art = await loadImg(t.bg);
+  drawCoverArt(ctx, art, w, h, 0.45);
+  ctx.fillStyle = 'rgba(240, 249, 255, 0.24)';
+  ctx.fillRect(0, 0, w, h);
 
   const nick = (document.getElementById('t-nick').value || '').trim() || '匿名鑑賞家';
   ctx.fillStyle = '#082f49'; ctx.font = '900 30px sans-serif'; ctx.fillText(t.name, pad, 62);
   ctx.fillStyle = '#0369a1'; ctx.font = '700 14px sans-serif'; ctx.fillText(`填表人：${nick}  ｜  已填 ${st.total} 項`, pad, 92);
 
   const rcv = document.createElement('canvas'); drawRadarTo(rcv, t.axes, st.vals);
-  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(pad, 118, w-pad*2, 256);
+  ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fillRect(pad, 118, w-pad*2, 256);
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(pad, 118, w-pad*2, 256);
   ctx.drawImage(rcv, pad+16, 134, 250, 225);
 
@@ -1262,7 +1292,7 @@ async function exportTablePNG(){
   ctx.fillStyle = '#163a57'; ctx.font = '13.5px sans-serif';
   ctx.fillText(document.getElementById('r-l1').textContent, pad+292, 216, w-pad*2-320);
   ctx.fillText(document.getElementById('r-l2').textContent, pad+292, 240, w-pad*2-320);
-  ctx.fillStyle = '#6d28d9'; ctx.font = '800 13.5px sans-serif';
+  ctx.fillStyle = '#5b21b6'; ctx.font = '800 13.5px sans-serif';
   ctx.fillText(document.getElementById('r-l4').textContent, pad+292, 266, w-pad*2-320);
 
   pal.forEach((p,i)=>{
@@ -1279,7 +1309,7 @@ async function exportTablePNG(){
     c.items.forEach((it,ii)=>{
       const r = Math.floor(ii/cols), col = ii%cols, x = pad+col*(cw+gap), yy = y+r*(ch+gap);
       const lv = sel[ci+'-'+ii], p = lv!==undefined ? pal[lv] : null;
-      ctx.fillStyle = p ? p.bg : 'rgba(255,255,255,0.9)';
+      ctx.fillStyle = p ? p.bg : 'rgba(255,255,255,0.78)';
       ctx.fillRect(x,yy,cw,ch);
       ctx.strokeStyle = p ? p.bd : '#ffffff'; ctx.lineWidth = p ? 2.2 : 1.2; ctx.strokeRect(x,yy,cw,ch);
       if (p) {
@@ -1312,8 +1342,10 @@ async function exportFriendPNG(){
   const bg = ctx.createLinearGradient(0,0,0,h);
   bg.addColorStop(0,'#7cc4fa'); bg.addColorStop(0.5,'#e8f6ff'); bg.addColorStop(1,'#8bc6f2');
   ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
-  const banner = await loadImg('IMG_7194.jpeg');
-  if (banner) { ctx.globalAlpha = 0.2; ctx.drawImage(banner, 0, 0, w, 240); ctx.globalAlpha = 1; }
+  const art = await loadImg('IMG_7194.jpeg');
+  drawCoverArt(ctx, art, w, h, 0.42);
+  ctx.fillStyle = 'rgba(240, 249, 255, 0.24)';
+  ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#082f49'; ctx.font = '900 26px sans-serif'; ctx.fillText(S.fMode==='self' ? `${a} · 自己填（108 題）` : `${a} 填 ${b}（108 題）`, pad, 58);
   ctx.font = '12.5px sans-serif'; ctx.fillStyle = '#163a57';
   lines.forEach((l,i)=>ctx.fillText(l, pad+(i%2)*510, 102+Math.floor(i/2)*26, 490));
@@ -1321,7 +1353,7 @@ async function exportFriendPNG(){
     const y0 = 102+rows*26+24, cw = (w-pad*2-24)/3;
     cards.forEach((c,i)=>{
       const x = pad+(i%3)*(cw+12), y = y0+Math.floor(i/3)*204;
-      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x,y,cw,190);
+      ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.fillRect(x,y,cw,190);
       ctx.strokeStyle = '#0284c7'; ctx.strokeRect(x,y,cw,190);
       ctx.fillStyle = '#0369a1'; ctx.font = '800 13px sans-serif'; ctx.fillText(c.label, x+12, y+24);
       if (c.im) ctx.drawImage(c.im, x+12, y+34, cw-24, 118);
